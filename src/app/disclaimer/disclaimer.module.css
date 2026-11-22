@@ -1,0 +1,91 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f4f7fb;
+  color: #172033;
+}
+
+.content {
+  width: min(860px, calc(100% - 32px));
+  margin: 32px auto 48px;
+  padding: 36px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 30px rgba(15, 47, 87, 0.08);
+  line-height: 1.72;
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #0056b3;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover,
+.backLink:focus-visible {
+  text-decoration: underline;
+}
+
+.bottomLink {
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+  margin-top: 28px;
+  color: #0056b3;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bottomLink:hover,
+.bottomLink:focus-visible {
+  text-decoration: underline;
+}
+
+.content h1 {
+  margin: 0;
+  color: #0b3b78;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.content h2 {
+  margin-top: 32px;
+  color: #174e88;
+  font-size: 1.35rem;
+}
+
+.updated {
+  margin: 8px 0 24px;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.content ul {
+  padding-left: 24px;
+}
+
+.content address {
+  font-style: normal;
+}
+
+.content address a {
+  color: #0056b3;
+}
+
+.summary {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #dbe4ef;
+  color: #526175;
+  font-style: italic;
+}
+
+@media (max-width: 600px) {
+  .content {
+    width: calc(100% - 24px);
+    margin: 12px auto 24px;
+    padding: 24px 18px;
+  }
+}

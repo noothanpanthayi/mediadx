@@ -1,6 +1,9 @@
+"use client";
+
 import { useState } from "react";
+import Link from "next/link";
 import styles from "./footer.module.css";
-const { footer, burgerMenu, bottomMenu, menuItem } = styles;
+const { footer, footerLinks, footerLink, burgerMenu, bottomMenu, menuItem } = styles;
 
 const Footer = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -17,8 +20,13 @@ const Footer = () => {
       )}
 
       <div className={footer}>
-        <div>Media DX</div>
-        {/* <div className={author}></div> */}
+        <div>&copy; {new Date().getFullYear()} Media DX. All rights reserved.</div>
+        <nav className={footerLinks} aria-label="Footer">
+          <Link className={footerLink} href="/disclaimer">Disclaimer</Link>
+          <Link className={footerLink} href="/privacy-policy">Privacy Policy</Link>
+          <Link className={footerLink} href="/terms-of-use">Terms of Use</Link>
+          <Link className={footerLink} href="/contact-us">Contact Us</Link>
+        </nav>
         <div onClick={() => setMenuOpen(!menuOpen)} className={burgerMenu}>
           &#x2630;
         </div>
