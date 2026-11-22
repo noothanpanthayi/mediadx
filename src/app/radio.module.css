@@ -588,6 +588,7 @@
 }
 
 .topControls .volumeSection {
+  order: 2;
   flex: 1 1 auto;
   min-width: 0;
   min-height: 40px;
@@ -602,6 +603,7 @@
 }
 
 .topControls .sleepSection {
+  order: 1;
   flex: 0 0 150px;
   min-width: 0;
   min-height: 40px;
