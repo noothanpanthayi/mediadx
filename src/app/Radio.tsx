@@ -568,6 +568,56 @@ function Radio({ stations }: { stations: Station[] }) {
               </div>
             </li>
           </ul>
+          <div className={topControls}>
+            <div className={volumeSection}>
+              <div id="volumePanel">
+                <div>
+                  <input
+                    onChange={(e) => setVolume(e)}
+                    type="range"
+                    min="1"
+                    max="100"
+                    step="1"
+                    value={volumeRange}
+                    className={slider}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className={sleepSection}>
+              <div
+                id="volumePanel"
+                className={switchContainer}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "10px",
+                }}
+              >
+                <button
+                  onClick={handleTimerClick}
+                  className={sleepMinute}
+                  style={{
+                    cursor: "pointer",
+                    color: isSleepActive ? "red" : "#fff",
+                  }}
+                >
+                  {String(showMinute).padStart(2, "0")}
+                </button>
+                <label className={styles.switch}>
+                  <input
+                    type="checkbox"
+                    className={switchInput}
+                    checked={isSleepActive}
+                    onChange={handleSwitchToggle}
+                    disabled={showMinute === 0}
+                  />
+                  <span className={switchSlider}></span>
+                </label>
+              </div>
+            </div>
+          </div>
           {/* {playbackError && (
             <div
               style={{
@@ -739,71 +789,6 @@ function Radio({ stations }: { stations: Station[] }) {
           )}
         </div>
         <div className={footerSection}>
-          <div className={radioconsole}>
-            <div className={volumeSection}>
-              <div id="volumePanel">
-                <div className={radioLabel}>Volume</div>
-                <div>
-                  <input
-                    onChange={(e) => {
-                      setVolume(e);
-                    }}
-                    type="range"
-                    min="1"
-                    max="100"
-                    step="1"
-                    value={volumeRange}
-                    className={slider}
-                  />
-                </div>
-              </div>
-            </div>
-            <div className={sleepSection}>
-              <div id="volumePanel">
-                <div
-                  className={switchContainer}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "8px",
-                  }}
-                >
-                  <div className={radioLabel}>Sleep</div>
-                  <label className={styles.switch}>
-                    <input
-                      type="checkbox"
-                      className={switchInput}
-                      checked={isSleepActive}
-                      onChange={handleSwitchToggle}
-                      disabled={showMinute === 0}
-                    />
-                    <span className={switchSlider}></span>
-                  </label>
-                </div>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "12px",
-                    marginTop: "8px",
-                  }}
-                >
-                  <button
-                    onClick={handleTimerClick}
-                    className={sleepMinute}
-                    style={{
-                      cursor: "pointer",
-                      color: isSleepActive ? "red" : "#fff",
-                    }}
-                  >
-                    {String(showMinute).padStart(2, "0")}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
           <Footer />
 
           {/* <div className={footer}>
@@ -863,6 +848,7 @@ const {
   c6,
   c7,
   radioconsole,
+  topControls,
   sleepMinute,
   switchContainer,
   switchInput,

@@ -12,8 +12,8 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  padding: 5px 0 80px;
-  height: 100vh;
+  padding: 5px 0 0;
+  min-height: 100vh;
   justify-content: flex-start;
   background-color: lightslategray;
 }
@@ -215,8 +215,8 @@
 }
 .scrollable {
   flex: 1 1 auto;
-  overflow-y: auto;
-  padding-bottom: 95px;
+  overflow-y: visible;
+  padding-bottom: 20px;
 }
 
 .streaming {
@@ -567,10 +567,7 @@
 }
 
 .footerSection {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 0;
+  position: relative;
   width: 100%;
   max-width: 1024px;
   z-index: 100;
