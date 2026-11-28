@@ -366,7 +366,7 @@ function Radio({ stations }: { stations: Station[] }) {
 
       if (nextStation) {
         console.warn(
-          `Stopped loading ${loadingStation.medianame} after 10 seconds; trying ${nextStation.medianame}`,
+          `Stopped loading ${loadingStation.medianame} after 20 seconds; trying ${nextStation.medianame}`,
         );
         doPlayRef.current(nextStation, true);
         return;
@@ -380,7 +380,7 @@ function Radio({ stations }: { stations: Station[] }) {
         audioLoading: false,
         playerOn: false,
       }));
-    }, 10000);
+    }, 20000);
 
     return () => window.clearTimeout(timeout);
   }, [state.audioLoading, state.selectedStation, stations]);
