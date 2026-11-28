@@ -318,7 +318,7 @@ function Radio({ stations }: { stations: Station[] }) {
         navigator.userAgent,
       )
         ? 20000
-        : 6000;
+        : 8000;
     const timeout = window.setTimeout(() => {
       const audio = audioRef.current;
       const video = videoRef.current;
