@@ -8,7 +8,7 @@ import Television from './Television';
 
 export default async function page(){
       unstable_noStore(); // disables caching for this request
-      const channels=await querytv(`select * from tv where approved='y'`);
+      const channels=await querytv(`select * from tv where approved='y' order by priority`);
       return  <Television channels={channels}/>
 }
 
