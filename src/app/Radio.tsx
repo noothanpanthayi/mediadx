@@ -313,6 +313,12 @@ function Radio({ stations }: { stations: Station[] }) {
     if (!state.audioLoading) return;
 
     const loadingStation = state.selectedStation;
+    const loadingTimeoutMs =
+      /SMART-TV|SMARTTV|Tizen|Web0S|WebOS|NetCast|HbbTV|Android TV|GoogleTV|BRAVIA/i.test(
+        navigator.userAgent,
+      )
+        ? 20000
+        : 6000;
     const timeout = window.setTimeout(() => {
       const audio = audioRef.current;
       const video = videoRef.current;
@@ -366,7 +372,7 @@ function Radio({ stations }: { stations: Station[] }) {
 
       if (nextStation) {
         console.warn(
-          `Stopped loading ${loadingStation.medianame} after 20 seconds; trying ${nextStation.medianame}`,
+          `Stopped loading ${loadingStation.medianame} after ${loadingTimeoutMs / 1000} seconds; trying ${nextStation.medianame}`,
         );
         doPlayRef.current(nextStation, true);
         return;
@@ -380,7 +386,7 @@ function Radio({ stations }: { stations: Station[] }) {
         audioLoading: false,
         playerOn: false,
       }));
-    }, 20000);
+    }, loadingTimeoutMs);
 
     return () => window.clearTimeout(timeout);
   }, [state.audioLoading, state.selectedStation, stations]);
