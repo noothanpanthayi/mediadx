@@ -19,10 +19,28 @@
 }
 
 .mediaSwitch {
+  /* padding: 10px 20px; */
+  font-weight: bold;
+  font-size: 30px;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  height: 30px;
+  align-items: center;
+}
+
+.mediaSwitch {
   font-size: 30px;
   cursor: pointer;
-  position: relative;
-  top: -15px;
+}
+
+.titlePanel {
+  padding:5px 20px;
+  font-weight: bold;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 /* .lcd {
@@ -264,14 +282,7 @@
   margin-left: 10;
 }
 
-.titlePanel {
-  padding: 10px 20px;
-  font-weight: bold;
-  color: #fff;
-  display: flex;
-  justify-content: space-between;
-  height: 30px;
-}
+
 
 .selectedRadioTile {
   background: linear-gradient(to bottom, green, #56b000);
