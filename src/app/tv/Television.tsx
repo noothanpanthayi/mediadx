@@ -258,6 +258,10 @@ function Television({ channels }: { channels: Channel[] }) {
     prevSleepMinutes.current = showMinute;
   }, [showMinute, isSleepActive]);
 
+  const handleMediaSwitch = () => {
+    window.location.href = "/";
+  }
+
   const imageMap: Record<string, string> = {
     Krishna: "/krishna.gif",
     "Radio Ayyappa": "/ayyappa.png",
@@ -273,7 +277,7 @@ function Television({ channels }: { channels: Channel[] }) {
         <div className={headerSection}>
           <div className={titlePanel}>
             <div>Media DX</div>
-            <div></div>
+            <div onClick={handleMediaSwitch} className={mediaSwitch} title="Listen to Radio">📻</div>
             <div>HD Television</div>
           </div>
 
@@ -454,6 +458,7 @@ const {
   footerSection,
   volumeSection,
   sleepSection,
+  mediaSwitch,
   headerSection,
   scrollable,
   author,

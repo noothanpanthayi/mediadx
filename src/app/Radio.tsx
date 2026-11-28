@@ -526,6 +526,10 @@ function Radio({ stations }: { stations: Station[] }) {
     setSleepMinutes((prev) => prev + 15);
   }
 
+  function handleMediaSwitch() {
+    window.location.href = "/tv";
+  }
+
   // Handle sleep switch toggle
   function handleSwitchToggle(e: React.ChangeEvent<HTMLInputElement>) {
     const checked = e.target.checked;
@@ -594,7 +598,7 @@ function Radio({ stations }: { stations: Station[] }) {
         <div className={headerSection}>
           <div className={titlePanel}>
             <div>Media DX</div>
-            <div></div>
+            <div title="Watch TV" onClick={handleMediaSwitch} className={mediaSwitch}>📺</div>
             <div>HD Radio</div>
           </div>
 
@@ -1006,6 +1010,7 @@ const {
   c6,
   c7,
   radioconsole,
+  mediaSwitch,
   topControls,
   sleepMinute,
   switchContainer,

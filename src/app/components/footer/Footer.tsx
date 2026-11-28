@@ -27,9 +27,9 @@ const Footer = () => {
           <Link className={footerLink} href="/terms-of-use">Terms of Use</Link>
           <Link className={footerLink} href="/contact-us">Contact Us</Link>
         </nav>
-        <div onClick={() => setMenuOpen(!menuOpen)} className={burgerMenu}>
+        {/* <div onClick={() => setMenuOpen(!menuOpen)} className={burgerMenu}>
           &#x2630;
-        </div>
+        </div> */}
       </div>
     </>
   );

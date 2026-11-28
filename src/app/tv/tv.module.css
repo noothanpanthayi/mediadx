@@ -18,6 +18,13 @@
   background-color: lightslategray;
 }
 
+.mediaSwitch {
+  font-size: 30px;
+  cursor: pointer;
+  position: relative;
+  top: -15px;
+}
+
 /* .lcd {
   font-family: "Roboto";
   border: inset 2px #666;
