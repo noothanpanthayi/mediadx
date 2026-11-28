@@ -56,7 +56,7 @@ function Radio({ stations }: { stations: Station[] }) {
   const [state, setState] = useState<RadioState>({
     showMenu: false,
     audioLoading: false,
-    selectedMenu: "Artists",
+    selectedMenu: "Hindi",
     playerOn: false,
     showVinyl: false,
     selectedStation: {
