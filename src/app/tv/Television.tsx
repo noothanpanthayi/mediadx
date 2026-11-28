@@ -72,7 +72,7 @@ function Television({ channels }: { channels: Channel[] }) {
       station: "",
       title: "",
       location: "",
-      url: "YDvsBbKfLPA?si=Zv4iHTDG8PIOUSYl",
+      url: "53SxFKpbKDE?si=dQlU4_mDb0ovEjgv",
       courtesy: "",
       priority: 0,
       // created_at:number,
