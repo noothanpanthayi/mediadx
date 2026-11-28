@@ -38,6 +38,10 @@ function Radio({ stations }: { stations: Station[] }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const autoSkipRef = useRef({
+    category: "",
+    attemptedStationIds: new Set<number>(),
+  });
 
   // Sleep timer state - track minutes directly
   const [sleepMinutes, setSleepMinutes] = useState<number>(0);
@@ -153,7 +157,12 @@ function Radio({ stations }: { stations: Station[] }) {
     }
   }
 
-  function doPlay(station: Station) {
+  function doPlay(station: Station, isAutomaticSkip = false) {
+    if (!isAutomaticSkip) {
+      autoSkipRef.current.category = station.category;
+      autoSkipRef.current.attemptedStationIds.clear();
+    }
+
     const audio = audioRef.current;
     const video = videoRef.current;
     const isVideo = isVideoStream(station.stream);
@@ -182,6 +191,7 @@ function Radio({ stations }: { stations: Station[] }) {
 
       const startVideo = () => {
         video.onplaying = () => {
+          autoSkipRef.current.attemptedStationIds.clear();
           updateState({
             audioLoading: false,
             playerOn: true,
@@ -196,6 +206,7 @@ function Radio({ stations }: { stations: Station[] }) {
         video
           .play()
           .catch((err) => {
+            if (err?.name === "AbortError") return;
             console.log("Error playing video stream", err);
             setPlaybackError(`Video play failed: ${err?.message ?? err}`);
           });
@@ -269,6 +280,7 @@ function Radio({ stations }: { stations: Station[] }) {
         });
         audio.src = station.stream;
         audio.onplaying = () => {
+          autoSkipRef.current.attemptedStationIds.clear();
           updateState({
             audioLoading: false,
             playerOn: true,
@@ -280,6 +292,7 @@ function Radio({ stations }: { stations: Station[] }) {
           });
         };
         audio.play().catch((err) => {
+          if (err?.name === "AbortError") return;
           console.log("Error ", err);
           setPlaybackError(`Audio play failed: ${err?.message ?? err}`);
         });
@@ -295,6 +308,145 @@ function Radio({ stations }: { stations: Station[] }) {
       }
     }
   }
+
+  useEffect(() => {
+    if (!state.audioLoading) return;
+
+    const loadingStation = state.selectedStation;
+    const timeout = window.setTimeout(() => {
+      const audio = audioRef.current;
+      const video = videoRef.current;
+
+      audio?.pause();
+      video?.pause();
+      if (audio) {
+        audio.onplaying = null;
+        audio.removeAttribute("src");
+        audio.load();
+      }
+      if (video) {
+        video.onplaying = null;
+      }
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+      if (video) {
+        video.removeAttribute("src");
+        video.load();
+      }
+
+      const autoSkip = autoSkipRef.current;
+      if (autoSkip.category !== loadingStation.category) {
+        autoSkip.category = loadingStation.category;
+        autoSkip.attemptedStationIds.clear();
+      }
+      autoSkip.attemptedStationIds.add(loadingStation.id);
+
+      const categoryStations = stations.filter(
+        (station) => station.category === loadingStation.category,
+      );
+      const currentIndex = categoryStations.findIndex(
+        (station) => station.id === loadingStation.id,
+      );
+      let nextStation: Station | undefined;
+
+      if (currentIndex >= 0) {
+        for (let offset = 1; offset < categoryStations.length; offset += 1) {
+          const candidate =
+            categoryStations[
+              (currentIndex + offset) % categoryStations.length
+            ];
+          if (!autoSkip.attemptedStationIds.has(candidate.id)) {
+            nextStation = candidate;
+            break;
+          }
+        }
+      }
+
+      if (nextStation) {
+        console.warn(
+          `Stopped loading ${loadingStation.medianame} after 4 seconds; trying ${nextStation.medianame}`,
+        );
+        doPlayRef.current(nextStation, true);
+        return;
+      }
+
+      console.warn(
+        `Stopped loading after trying every station in ${loadingStation.category}`,
+      );
+      setState((prevState) => ({
+        ...prevState,
+        audioLoading: false,
+        playerOn: false,
+      }));
+    }, 4000);
+
+    return () => window.clearTimeout(timeout);
+  }, [state.audioLoading, state.selectedStation, stations]);
+
+  const doPlayRef = useRef(doPlay);
+
+  useEffect(() => {
+    doPlayRef.current = doPlay;
+  });
+
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !navigator.mediaSession) return;
+
+    const mediaSession = navigator.mediaSession;
+    const categoryStations = stations.filter(
+      (station) => station.category === state.selectedMenu.toLowerCase(),
+    );
+    const currentIndex = categoryStations.findIndex(
+      (station) => station.id === state.selectedStation.id,
+    );
+
+    if (currentIndex < 0) {
+      mediaSession.metadata = null;
+      mediaSession.playbackState = "none";
+      return;
+    }
+
+    const changeStation = (direction: -1 | 1) => {
+      const nextIndex =
+        (currentIndex + direction + categoryStations.length) %
+        categoryStations.length;
+      const nextStation = categoryStations[nextIndex];
+
+      if (nextStation.id !== state.selectedStation.id) {
+        doPlayRef.current(nextStation);
+      }
+    };
+
+    const previousTrack = () => changeStation(-1);
+    const nextTrack = () => changeStation(1);
+    mediaSession.setActionHandler("previoustrack", previousTrack);
+    mediaSession.setActionHandler("nexttrack", nextTrack);
+    mediaSession.setActionHandler("seekbackward", previousTrack);
+    mediaSession.setActionHandler("seekforward", nextTrack);
+
+    if (typeof MediaMetadata !== "undefined") {
+      mediaSession.metadata = new MediaMetadata({
+        title: state.selectedStation.medianame,
+        artist: state.selectedStation.location,
+        album: state.selectedStation.category,
+      });
+    }
+    mediaSession.playbackState = state.playerOn ? "playing" : "paused";
+
+    return () => {
+      mediaSession.setActionHandler("previoustrack", null);
+      mediaSession.setActionHandler("nexttrack", null);
+      mediaSession.setActionHandler("seekbackward", null);
+      mediaSession.setActionHandler("seekforward", null);
+    };
+  }, [
+    state.playerOn,
+    state.selectedMenu,
+    state.selectedStation,
+    stations,
+  ]);
 
   function CountDown({ speed }: { speed: number }) {
     const [max, setMax] = useState(speed);
