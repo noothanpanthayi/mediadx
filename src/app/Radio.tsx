@@ -543,14 +543,16 @@ function Radio({ stations }: { stations: Station[] }) {
     if (typeof navigator === "undefined" || !navigator.mediaSession) return;
 
     const mediaSession = navigator.mediaSession;
-    const categoryStations = stations.filter(
-      (station) => station.category === state.selectedMenu.toLowerCase(),
-    );
-    const currentIndex = categoryStations.findIndex(
+    const navigationStations = showFavoritesOnly
+      ? stations.filter((station) => favoriteStationIds.has(station.id))
+      : stations.filter(
+          (station) => station.category === state.selectedMenu.toLowerCase(),
+        );
+    const currentIndex = navigationStations.findIndex(
       (station) => station.id === state.selectedStation.id,
     );
 
-    if (currentIndex < 0) {
+    if (!navigationStations.length || !state.selectedStation.id) {
       mediaSession.metadata = null;
       mediaSession.playbackState = "none";
       return;
@@ -558,9 +560,13 @@ function Radio({ stations }: { stations: Station[] }) {
 
     const changeStation = (direction: -1 | 1) => {
       const nextIndex =
-        (currentIndex + direction + categoryStations.length) %
-        categoryStations.length;
-      const nextStation = categoryStations[nextIndex];
+        currentIndex < 0
+          ? direction === 1
+            ? 0
+            : navigationStations.length - 1
+          : (currentIndex + direction + navigationStations.length) %
+            navigationStations.length;
+      const nextStation = navigationStations[nextIndex];
 
       if (nextStation.id !== state.selectedStation.id) {
         doPlayRef.current(nextStation);
@@ -590,6 +596,8 @@ function Radio({ stations }: { stations: Station[] }) {
       mediaSession.setActionHandler("seekforward", null);
     };
   }, [
+    favoriteStationIds,
+    showFavoritesOnly,
     state.playerOn,
     state.selectedMenu,
     state.selectedStation,
@@ -1015,7 +1023,7 @@ function Radio({ stations }: { stations: Station[] }) {
 
           <div onClick={displayMenu} className={selectedMenuItem}>
             <div></div>
-            <div> {showFavoritesOnly ? "❤️ Favorite" : state.selectedMenu}</div>
+            <div> {showFavoritesOnly ? "❤️ Favorites" : state.selectedMenu}</div>
             {state.showMenu ? (
               <div className={arrow}>
                 <svg
@@ -1052,10 +1060,10 @@ function Radio({ stations }: { stations: Station[] }) {
                   onClick={() => updateSelectedMenu("Favorites")}
                   className={`${menuItem} ${favoriteMenuItem}`}
                 >
-                  ❤️ Favorite
+                  <span className={favoriteMenuIcon}>❤️</span> Favorites
                 </div>
               )}
-              {state.selectedMenu !== "Artists" && (
+              {(showFavoritesOnly || state.selectedMenu !== "Artists") && (
                 <div
                   onClick={() => updateSelectedMenu("Artists")}
                   className={`${menuItem} ${c1}`}
@@ -1063,7 +1071,7 @@ function Radio({ stations }: { stations: Station[] }) {
                   Artists
                 </div>
               )}
-              {state.selectedMenu !== "Music" && (
+              {(showFavoritesOnly || state.selectedMenu !== "Music") && (
                 <div
                   onClick={() => updateSelectedMenu("Music")}
                   className={`${menuItem} ${c2}`}
@@ -1071,7 +1079,7 @@ function Radio({ stations }: { stations: Station[] }) {
                   Music
                 </div>
               )}
-              {state.selectedMenu !== "International" && (
+              {(showFavoritesOnly || state.selectedMenu !== "International") && (
                 <div
                   onClick={() => updateSelectedMenu("International")}
                   className={`${menuItem} ${c3}`}
@@ -1079,7 +1087,7 @@ function Radio({ stations }: { stations: Station[] }) {
                   International
                 </div>
               )}
-              {state.selectedMenu !== "Hindi" && (
+              {(showFavoritesOnly || state.selectedMenu !== "Hindi") && (
                 <div
                   onClick={() => updateSelectedMenu("Hindi")}
                   className={`${menuItem} ${c4}`}
@@ -1087,7 +1095,7 @@ function Radio({ stations }: { stations: Station[] }) {
                   Hindi
                 </div>
               )}
-              {state.selectedMenu !== "Malayalam" && (
+              {(showFavoritesOnly || state.selectedMenu !== "Malayalam") && (
                 <div
                   onClick={() => updateSelectedMenu("Malayalam")}
                   className={`${menuItem} ${c5}`}
@@ -1095,7 +1103,7 @@ function Radio({ stations }: { stations: Station[] }) {
                   Malayalam
                 </div>
               )}
-              {state.selectedMenu !== "Tamil" && (
+              {(showFavoritesOnly || state.selectedMenu !== "Tamil") && (
                 <div
                   onClick={() => updateSelectedMenu("Tamil")}
                   className={`${menuItem} ${c6}`}
@@ -1103,7 +1111,7 @@ function Radio({ stations }: { stations: Station[] }) {
                   Tamil
                 </div>
               )}
-              {state.selectedMenu !== "Devotional" && (
+              {(showFavoritesOnly || state.selectedMenu !== "Devotional") && (
                 <div
                   onClick={() => updateSelectedMenu("Devotional")}
                   className={`${menuItem} ${c7}`}
@@ -1176,6 +1184,7 @@ const {
   radioTile,
   menuItem,
   favoriteMenuItem,
+  favoriteMenuIcon,
   selectedMenuItem,
   menu,
   selectedRadioTile,
