@@ -4,8 +4,8 @@ import Footer from "../components/footer/Footer";
 import styles from "../disclaimer/disclaimer.module.css";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Media DX",
-  description: "Contact Media DX for support, feedback, copyright requests, and suggestions.",
+  title: "Contact Us | MediaDX",
+  description: "Contact MediaDX for support, feedback, copyright requests, and suggestions.",
 };
 
 export default function ContactUsPage() {
@@ -13,7 +13,7 @@ export default function ContactUsPage() {
     <main className={styles.page}>
       <article className={styles.content}>
         <Link className={styles.backLink} href="/">
-          &larr; Back to Media DX
+          &larr; Back to MediaDX
         </Link>
 
         <header>

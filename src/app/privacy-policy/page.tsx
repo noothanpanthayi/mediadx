@@ -4,8 +4,8 @@ import Footer from "../components/footer/Footer";
 import styles from "../disclaimer/disclaimer.module.css";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | Media DX",
-  description: "Privacy information for Media DX.",
+  title: "Privacy Policy | MediaDX",
+  description: "Privacy information for MediaDX.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -13,7 +13,7 @@ export default function PrivacyPolicyPage() {
     <main className={styles.page}>
       <article className={styles.content}>
         <Link className={styles.backLink} href="/">
-          &larr; Back to Media DX
+          &larr; Back to MediaDX
         </Link>
 
         <header>

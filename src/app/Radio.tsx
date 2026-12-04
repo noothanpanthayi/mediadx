@@ -755,7 +755,7 @@ function Radio({ stations }: { stations: Station[] }) {
       <div className={radio}>
         <div className={headerSection}>
           <div className={titlePanel}>
-            <div>Media DX</div>
+            <div>MediaDX</div>
             <div
               title="Watch TV"
               onClick={handleMediaSwitch}
@@ -1162,7 +1162,7 @@ function Radio({ stations }: { stations: Station[] }) {
           <Footer />
 
           {/* <div className={footer}>
-            <div>Media DX</div>
+            <div>MediaDX</div>
             <div className={author}>Developed by Noothan Krishnan</div>
           </div> */}
         </div>

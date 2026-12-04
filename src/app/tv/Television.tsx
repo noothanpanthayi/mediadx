@@ -276,7 +276,7 @@ function Television({ channels }: { channels: Channel[] }) {
       <div className={radio}>
         <div className={headerSection}>
           <div className={titlePanel}>
-            <div>Media DX</div>
+            <div>MediaDX</div>
             <div onClick={handleMediaSwitch} className={mediaSwitch} title="Listen to Radio">📻</div>
             <div>HD Television</div>
           </div>

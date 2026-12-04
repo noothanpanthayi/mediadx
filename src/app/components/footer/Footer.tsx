@@ -20,7 +20,7 @@ const Footer = () => {
       )}
 
       <div className={footer}>
-        <div>&copy; {new Date().getFullYear()} Media DX. All rights reserved.</div>
+        <div>&copy; {new Date().getFullYear()} MediaDX. All rights reserved.</div>
         <nav className={footerLinks} aria-label="Footer">
           <Link className={footerLink} href="/disclaimer">Disclaimer</Link>
           <Link className={footerLink} href="/privacy-policy">Privacy Policy</Link>

@@ -4,9 +4,9 @@ import Footer from "../components/footer/Footer";
 import styles from "./disclaimer.module.css";
 
 export const metadata: Metadata = {
-  title: "Disclaimer | Media DX",
+  title: "Disclaimer | MediaDX",
   description:
-    "Media DX disclaimer, stream availability, and content information.",
+    "MediaDX disclaimer, stream availability, and content information.",
 };
 
 export default function DisclaimerPage() {
@@ -14,7 +14,7 @@ export default function DisclaimerPage() {
     <main className={styles.page}>
       <article className={styles.content}>
         <Link className={styles.backLink} href="/">
-          &larr; Back to Media DX
+          &larr; Back to MediaDX
         </Link>
 
         <header>

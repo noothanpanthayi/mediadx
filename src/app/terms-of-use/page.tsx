@@ -4,8 +4,8 @@ import Footer from "../components/footer/Footer";
 import styles from "../disclaimer/disclaimer.module.css";
 
 export const metadata: Metadata = {
-  title: "Terms of Use | Media DX",
-  description: "Terms of use for the Media DX website.",
+  title: "Terms of Use | MediaDX",
+  description: "Terms of use for the MediaDX website.",
 };
 
 export default function TermsOfUsePage() {
@@ -13,7 +13,7 @@ export default function TermsOfUsePage() {
     <main className={styles.page}>
       <article className={styles.content}>
         <Link className={styles.backLink} href="/">
-          &larr; Back to Media DX
+          &larr; Back to MediaDX
         </Link>
 
         <header>

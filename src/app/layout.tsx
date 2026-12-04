@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Media DX-World Band Radio",
+  title: "MediaDX-World Band Radio",
   description: "Internet Radio",
    icons: {
     icon: '/radio.ico',
