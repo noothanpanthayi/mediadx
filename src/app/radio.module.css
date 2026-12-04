@@ -228,6 +228,36 @@
   cursor: pointer;
 }
 
+.favoriteNavButton,
+.favoriteButton {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.favoriteNavButton {
+  padding: 2px 6px;
+  font-size: 25px;
+}
+
+.favoriteButton {
+  padding: 0 5px;
+  font-size: 22px;
+}
+
+.favoriteButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.emptyFavorites {
+  grid-column: 1 / -1;
+  padding: 18px;
+  color: white;
+  text-align: center;
+}
+
 .titlePanel {
   padding:0 20px;
   font-weight: bold;
@@ -363,6 +393,10 @@
 
 .menuItem:hover {
   background-color: rebeccapurple;
+}
+
+.favoriteMenuItem {
+  background: rebeccapurple;
 }
 
 @keyframes ldsHourglass {

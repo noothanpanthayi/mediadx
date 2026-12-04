@@ -32,12 +32,49 @@ interface RadioState {
   selectedStation: Station;
 }
 
+const FAVORITES_STORAGE_KEY = "mediadx-favorite-station-ids";
+const RADIO_VIEW_STORAGE_KEY = "mediadx-last-radio-view";
+
+interface SavedRadioView {
+  selectedMenu: string;
+  showFavoritesOnly: boolean;
+  selectedStationId: number;
+}
+
+function isStationIdList(value: unknown): value is number[] {
+  return (
+    Array.isArray(value) &&
+    value.every((id: unknown) => Number.isSafeInteger(id))
+  );
+}
+
+function isSavedRadioView(value: unknown): value is SavedRadioView {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "selectedMenu" in value &&
+    typeof value.selectedMenu === "string" &&
+    "showFavoritesOnly" in value &&
+    typeof value.showFavoritesOnly === "boolean" &&
+    "selectedStationId" in value &&
+    typeof value.selectedStationId === "number" &&
+    Number.isSafeInteger(value.selectedStationId)
+  );
+}
+
 function Radio({ stations }: { stations: Station[] }) {
   const [volumeRange, setVolumeRange] = useState(10);
   const [playbackError, setPlaybackError] = useState("");
+  const [favoriteStationIds, setFavoriteStationIds] = useState<Set<number>>(
+    () => new Set(),
+  );
+  const [favoritesLoaded, setFavoritesLoaded] = useState(false);
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+  const [radioViewLoaded, setRadioViewLoaded] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const radioViewRestoredRef = useRef(false);
   const autoSkipRef = useRef({
     category: "",
     attemptedStationIds: new Set<number>(),
@@ -52,6 +89,39 @@ function Radio({ stations }: { stations: Station[] }) {
 
   // Display variable - shows on screen
   const showMinute = sleepMinutes;
+
+  useEffect(() => {
+    try {
+      const savedFavorites = window.localStorage.getItem(
+        FAVORITES_STORAGE_KEY,
+      );
+      if (savedFavorites !== null) {
+        const parsedFavorites: unknown = JSON.parse(savedFavorites);
+        if (isStationIdList(parsedFavorites)) {
+          setFavoriteStationIds(new Set(parsedFavorites));
+        } else {
+          console.error("Saved radio favorites have an invalid format.");
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load radio favorites from local storage.", error);
+    } finally {
+      setFavoritesLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!favoritesLoaded) return;
+
+    try {
+      window.localStorage.setItem(
+        FAVORITES_STORAGE_KEY,
+        JSON.stringify([...favoriteStationIds]),
+      );
+    } catch (error) {
+      console.error("Failed to save radio favorites to local storage.", error);
+    }
+  }, [favoriteStationIds, favoritesLoaded]);
 
   const [state, setState] = useState<RadioState>({
     showMenu: false,
@@ -77,6 +147,57 @@ function Radio({ stations }: { stations: Station[] }) {
     },
   });
 
+  useEffect(() => {
+    if (radioViewRestoredRef.current) return;
+    radioViewRestoredRef.current = true;
+
+    try {
+      const savedView = window.localStorage.getItem(RADIO_VIEW_STORAGE_KEY);
+      if (savedView !== null) {
+        const parsedView: unknown = JSON.parse(savedView);
+        if (isSavedRadioView(parsedView)) {
+          const savedStation = stations.find(
+            (station) => station.id === parsedView.selectedStationId,
+          );
+          setState((currentState) => ({
+            ...currentState,
+            selectedMenu: parsedView.selectedMenu,
+            selectedStation: savedStation ?? currentState.selectedStation,
+          }));
+          setShowFavoritesOnly(parsedView.showFavoritesOnly);
+        } else {
+          console.error("Saved radio view has an invalid format.");
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load the last radio view from local storage.", error);
+    } finally {
+      setRadioViewLoaded(true);
+    }
+  }, [stations]);
+
+  useEffect(() => {
+    if (!radioViewLoaded) return;
+
+    try {
+      window.localStorage.setItem(
+        RADIO_VIEW_STORAGE_KEY,
+        JSON.stringify({
+          selectedMenu: state.selectedMenu,
+          showFavoritesOnly,
+          selectedStationId: state.selectedStation.id,
+        } satisfies SavedRadioView),
+      );
+    } catch (error) {
+      console.error("Failed to save the last radio view to local storage.", error);
+    }
+  }, [
+    radioViewLoaded,
+    showFavoritesOnly,
+    state.selectedMenu,
+    state.selectedStation.id,
+  ]);
+
   function displayMenu() {
     updateState({
       showMenu: !state.showMenu,
@@ -90,6 +211,25 @@ function Radio({ stations }: { stations: Station[] }) {
         ...props,
       };
     });
+  }
+
+  function toggleFavorite(stationId: number) {
+    if (!Number.isSafeInteger(stationId) || stationId <= 0) return;
+
+    setFavoriteStationIds((currentFavorites) => {
+      const nextFavorites = new Set(currentFavorites);
+      if (nextFavorites.has(stationId)) {
+        nextFavorites.delete(stationId);
+      } else {
+        nextFavorites.add(stationId);
+      }
+      return nextFavorites;
+    });
+  }
+
+  function toggleFavoritesView() {
+    setShowFavoritesOnly((showingFavorites) => !showingFavorites);
+    updateState({ showMenu: false });
   }
 
   useEffect(() => {
@@ -129,11 +269,13 @@ function Radio({ stations }: { stations: Station[] }) {
   }
 
   function updateSelectedMenu(category: string) {
+    const selectingFavorites = category === "Favorites";
+    setShowFavoritesOnly(selectingFavorites);
     setState((prevState) => {
       return {
         ...prevState,
         showMenu: false,
-        selectedMenu: category,
+        selectedMenu: selectingFavorites ? prevState.selectedMenu : category,
       };
     });
   }
@@ -579,6 +721,14 @@ function Radio({ stations }: { stations: Station[] }) {
     Sai: "/sainew1.png",
     Hanuman: "/hanuman.png",
   };
+  const currentStationIsFavorite = favoriteStationIds.has(
+    state.selectedStation.id,
+  );
+  const visibleStations = stations.filter((station) =>
+    showFavoritesOnly
+      ? favoriteStationIds.has(station.id)
+      : station.category === state.selectedMenu.toLowerCase(),
+  );
 
   return (
     <>
@@ -598,7 +748,31 @@ function Radio({ stations }: { stations: Station[] }) {
         <div className={headerSection}>
           <div className={titlePanel}>
             <div>Media DX</div>
-            <div title="Watch TV" onClick={handleMediaSwitch} className={mediaSwitch}>📺</div>
+            <div
+              title="Watch TV"
+              onClick={handleMediaSwitch}
+              className={mediaSwitch}
+            >
+              📺
+            </div>
+            {/* <button
+              type="button"
+              title={
+                showFavoritesOnly
+                  ? "Show all radio stations"
+                  : "Show favorite radio stations"
+              }
+              aria-label={
+                showFavoritesOnly
+                  ? "Show all radio stations"
+                  : "Show favorite radio stations"
+              }
+              aria-pressed={showFavoritesOnly}
+              onClick={toggleFavoritesView}
+              className={favoriteNavButton}
+            >
+              ❤️
+            </button> */}
             <div>HD Radio</div>
           </div>
 
@@ -726,7 +900,26 @@ function Radio({ stations }: { stations: Station[] }) {
                   {state.selectedStation?.courtesy}
                 </a>
               </div> */}
-                <div className={dateTime}>{showDateTime()}</div>
+                <div className={dateTime}>
+                  {showDateTime()}
+                  <button
+                    type="button"
+                    className={favoriteButton}
+                    aria-label={
+                      currentStationIsFavorite
+                        ? `Remove ${state.selectedStation.medianame} from favorites`
+                        : `Add ${state.selectedStation.medianame} to favorites`
+                    }
+                    aria-pressed={currentStationIsFavorite}
+                    disabled={!state.selectedStation.id}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggleFavorite(state.selectedStation.id);
+                    }}
+                  >
+                    {currentStationIsFavorite ? "❤️" : "🩶"}
+                  </button>
+                </div>
               </div>
             </li>
           </ul>
@@ -822,7 +1015,7 @@ function Radio({ stations }: { stations: Station[] }) {
 
           <div onClick={displayMenu} className={selectedMenuItem}>
             <div></div>
-            <div> {state.selectedMenu}</div>
+            <div> {showFavoritesOnly ? "❤️ Favorite" : state.selectedMenu}</div>
             {state.showMenu ? (
               <div className={arrow}>
                 <svg
@@ -854,6 +1047,14 @@ function Radio({ stations }: { stations: Station[] }) {
         
           {state.showMenu && (
             <div className={menu}>
+              {!showFavoritesOnly && (
+                <div
+                  onClick={() => updateSelectedMenu("Favorites")}
+                  className={`${menuItem} ${favoriteMenuItem}`}
+                >
+                  ❤️ Favorite
+                </div>
+              )}
               {state.selectedMenu !== "Artists" && (
                 <div
                   onClick={() => updateSelectedMenu("Artists")}
@@ -927,26 +1128,25 @@ function Radio({ stations }: { stations: Station[] }) {
         <div className={scrollable}>
           {!state.showMenu && (
             <div className={grid}>
-              {stations
-                ?.filter((station) => {
-                  return station.category === state.selectedMenu.toLowerCase();
-                })
-                ?.map?.((station) => {
-                  return (
-                    <React.Fragment key={station.id}>
-                      <div
-                        onClick={() => doPlay(station)}
-                        className={
-                          station.id === state.selectedStation?.id
-                            ? selectedRadioTile
-                            : radioTile
-                        }
-                      >
-                        {station.medianameshort}
-                      </div>
-                    </React.Fragment>
-                  );
-                })}
+              {visibleStations.map((station) => (
+                <React.Fragment key={station.id}>
+                  <div
+                    onClick={() => doPlay(station)}
+                    className={
+                      station.id === state.selectedStation?.id
+                        ? selectedRadioTile
+                        : radioTile
+                    }
+                  >
+                    {station.medianameshort}
+                  </div>
+                </React.Fragment>
+              ))}
+              {showFavoritesOnly && visibleStations.length === 0 && (
+                <div className={emptyFavorites}>
+                  No favorite radio stations yet.
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -975,6 +1175,7 @@ const {
   grid,
   radioTile,
   menuItem,
+  favoriteMenuItem,
   selectedMenuItem,
   menu,
   selectedRadioTile,
@@ -1011,6 +1212,9 @@ const {
   c7,
   radioconsole,
   mediaSwitch,
+  favoriteNavButton,
+  favoriteButton,
+  emptyFavorites,
   topControls,
   sleepMinute,
   switchContainer,
