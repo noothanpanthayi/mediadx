@@ -34,15 +34,31 @@ interface ChannelState {
     playerOn: boolean,
     showVinyl: boolean,
     selectedChannel: Pick<Channel, "id" | "url">,
+    hasUserSelectedChannel: boolean,
 }
 
 const FAVORITE_CHANNELS_STORAGE_KEY = "mediadx-favorite-tv-channel-ids";
+const TV_CATEGORY_STORAGE_KEY = "mediadx-last-tv-category";
+const TV_CATEGORIES = new Set([
+  "Travel",
+  "Music",
+  "English",
+  "Hindi",
+  "Malayalam",
+  "Tamil",
+  "Devotional",
+  "Favorites",
+]);
 
 function isChannelIdList(value: unknown): value is number[] {
     return (
       Array.isArray(value) &&
       value.every((id: unknown) => Number.isSafeInteger(id))
     );
+}
+
+function isTvCategory(value: string): boolean {
+    return TV_CATEGORIES.has(value);
 }
 
 function Television({ channels }: { channels: Channel[] }) {
@@ -62,6 +78,9 @@ function Television({ channels }: { channels: Channel[] }) {
 
   // Display variable - shows on screen
   const showMinute = sleepMinutes;
+  const defaultChannel = channels.find(
+    (channel) => channel.station.trim().toLowerCase().includes("sky news"),
+  );
 
   const [state, setState] = useState<ChannelState>({
     showMenu: false,
@@ -69,11 +88,50 @@ function Television({ channels }: { channels: Channel[] }) {
     selectedMenu: "English",
     playerOn: false,
     showVinyl: false,
+    hasUserSelectedChannel: false,
     selectedChannel: {
-      id: 0,
-      url: "53SxFKpbKDE?si=dQlU4_mDb0ovEjgv",
+      id: defaultChannel?.id ?? 0,
+      url: defaultChannel?.url ?? "53SxFKpbKDE?si=dQlU4_mDb0ovEjgv",
     },
   });
+  const [tvCategoryLoaded, setTvCategoryLoaded] = useState(false);
+  const tvCategoryRestoredRef = useRef(false);
+
+  useEffect(() => {
+    if (tvCategoryRestoredRef.current) return;
+    tvCategoryRestoredRef.current = true;
+
+    try {
+      const savedCategory = window.localStorage.getItem(TV_CATEGORY_STORAGE_KEY);
+      if (savedCategory !== null) {
+        if (isTvCategory(savedCategory)) {
+          setState((currentState) => ({
+            ...currentState,
+            selectedMenu: savedCategory,
+          }));
+        } else {
+          console.error("Saved TV category is invalid.");
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load the last TV category from local storage.", error);
+    } finally {
+      setTvCategoryLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!tvCategoryLoaded) return;
+
+    try {
+      window.localStorage.setItem(
+        TV_CATEGORY_STORAGE_KEY,
+        state.selectedMenu,
+      );
+    } catch (error) {
+      console.error("Failed to save the last TV category to local storage.", error);
+    }
+  }, [state.selectedMenu, tvCategoryLoaded]);
 
   useEffect(() => {
     try {
@@ -165,6 +223,7 @@ function Television({ channels }: { channels: Channel[] }) {
           id:channel.id,
           url: channel.url,
         },
+        hasUserSelectedChannel: true,
       };
     });
   }
@@ -340,29 +399,31 @@ function Television({ channels }: { channels: Channel[] }) {
           <ul className={lcd}>
             <iframe 
               style={{ width: "100%", height: "100%" }}
-              src={`https://www.youtube.com/embed/${state.selectedChannel.url}&autoplay=1&mute=0`}
+              src={`https://www.youtube.com/embed/${state.selectedChannel.url}&autoplay=${state.hasUserSelectedChannel ? 1 : 0}&mute=0`}
               allowFullScreen
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             ></iframe>
           </ul>
 
           <div className={favoriteRow}>
-            <button
-              type="button"
-              className={favoriteButton}
-              aria-label={
-                currentChannelIsFavorite
-                  ? `Remove ${currentChannel?.station ?? "channel"} from favorites`
-                  : `Add ${currentChannel?.station ?? "channel"} to favorites`
-              }
-              aria-pressed={currentChannelIsFavorite}
-              disabled={!currentChannel}
-              onClick={() => {
-                if (currentChannel) toggleFavorite(currentChannel.id);
-              }}
-            >
-              {currentChannelIsFavorite ? "❤️" : "🩶"}
-            </button>
+            <div className={favoritePanel}>
+              <button
+                type="button"
+                className={favoriteButton}
+                aria-label={
+                  currentChannelIsFavorite
+                    ? `Remove ${currentChannel?.station ?? "channel"} from favorites`
+                    : `Add ${currentChannel?.station ?? "channel"} to favorites`
+                }
+                aria-pressed={currentChannelIsFavorite}
+                disabled={!currentChannel}
+                onClick={() => {
+                  if (currentChannel) toggleFavorite(currentChannel.id);
+                }}
+              >
+                {currentChannelIsFavorite ? "❤️" : "🩶"}
+              </button>
+            </div>
           </div>
 
           <div onClick={displayMenu} className={selectedMenuItem}>
@@ -545,6 +606,7 @@ const {
   headerSection,
   scrollable,
   favoriteRow,
+  favoritePanel,
   favoriteButton,
   emptyFavorites,
   author,

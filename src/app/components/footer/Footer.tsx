@@ -26,6 +26,7 @@ const Footer = () => {
           <Link className={footerLink} href="/privacy-policy">Privacy Policy</Link>
           <Link className={footerLink} href="/terms-of-use">Terms of Use</Link>
           <Link className={footerLink} href="/contact-us">Contact Us</Link>
+          <Link className={footerLink} href="/about">About</Link>
         </nav>
         {/* <div onClick={() => setMenuOpen(!menuOpen)} className={burgerMenu}>
           &#x2630;
