@@ -52,8 +52,7 @@ export default function TermsOfUsePage() {
         <section>
           <h2>Permitted Use</h2>
           <p>
-            You may use MediaDX for personal, non-commercial purposes in accordance
-            with these Terms.
+          MediaDX is intended for personal use only. Content made available through MediaDX may be subject to rights and restrictions imposed by third-party content owners. Commercial, public, or business use may require permission from the respective rights holders.
           </p>
           <p>You agree not to:</p>
           <ul>

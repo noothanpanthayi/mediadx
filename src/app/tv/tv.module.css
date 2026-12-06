@@ -73,7 +73,39 @@
   grid-template-columns: repeat(auto-fill, minmax(108, 1fr));
   grid-gap: 5px;
   margin: 5px 18px;
-  margin-top: 309px;
+  margin-top: 347px;
+}
+
+.favoriteRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  height: 38px;
+  padding: 0 20px;
+  color: #fff;
+  font-weight: bold;
+}
+
+.favoriteButton {
+  border: 0;
+  padding: 2px 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.favoriteButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.emptyFavorites {
+  grid-column: 1 / -1;
+  padding: 18px;
+  color: #fff;
+  text-align: center;
 }
 
 @media (min-width: 915px) {
@@ -82,7 +114,7 @@
   }
 
   .grid {
-    margin-top: 510px;
+    margin-top: 548px;
   }
 }
 
@@ -106,7 +138,8 @@
 @media (max-width: 915px) and (orientation: landscape) {
   .titlePanel,
   .selectedMenuItem,
-  .grid {
+  .grid,
+  .favoriteRow {
     display: none !important;
   }
 

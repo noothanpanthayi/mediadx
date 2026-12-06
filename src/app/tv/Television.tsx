@@ -33,21 +33,24 @@ interface ChannelState {
     selectedMenu: string,
     playerOn: boolean,
     showVinyl: boolean,
-    selectedChannel: {
-      id: 0,
-      category: string,
-      station: string,
-      title: string,
-      location: string,
-      url: string,
-      courtesy: string,
-      priority: number,
-      // created_at:Timestamp,
-    },
+    selectedChannel: Pick<Channel, "id" | "url">,
+}
+
+const FAVORITE_CHANNELS_STORAGE_KEY = "mediadx-favorite-tv-channel-ids";
+
+function isChannelIdList(value: unknown): value is number[] {
+    return (
+      Array.isArray(value) &&
+      value.every((id: unknown) => Number.isSafeInteger(id))
+    );
 }
 
 function Television({ channels }: { channels: Channel[] }) {
   const [volumeRange, setVolumeRange] = useState(10);
+    const [favoriteChannelIds, setFavoriteChannelIds] = useState<Set<number>>(
+      () => new Set(),
+    );
+    const [favoritesLoaded, setFavoritesLoaded] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   // Sleep timer state - track minutes directly
@@ -68,16 +71,42 @@ function Television({ channels }: { channels: Channel[] }) {
     showVinyl: false,
     selectedChannel: {
       id: 0,
-      category: "",
-      station: "",
-      title: "",
-      location: "",
       url: "53SxFKpbKDE?si=dQlU4_mDb0ovEjgv",
-      courtesy: "",
-      priority: 0,
-      // created_at:number,
     },
   });
+
+  useEffect(() => {
+    try {
+      const savedFavorites = window.localStorage.getItem(
+        FAVORITE_CHANNELS_STORAGE_KEY,
+      );
+      if (savedFavorites !== null) {
+        const parsedFavorites: unknown = JSON.parse(savedFavorites);
+        if (isChannelIdList(parsedFavorites)) {
+          setFavoriteChannelIds(new Set(parsedFavorites));
+        } else {
+          console.error("Saved TV favorites have an invalid format.");
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load TV favorites from local storage.", error);
+    } finally {
+      setFavoritesLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!favoritesLoaded) return;
+
+    try {
+      window.localStorage.setItem(
+        FAVORITE_CHANNELS_STORAGE_KEY,
+        JSON.stringify([...favoriteChannelIds]),
+      );
+    } catch (error) {
+      console.error("Failed to save TV favorites to local storage.", error);
+    }
+  }, [favoriteChannelIds, favoritesLoaded]);
 
   function displayMenu() {
     updateState({
@@ -129,15 +158,29 @@ function Television({ channels }: { channels: Channel[] }) {
 
   function doPlay(channel: Channel) {
      console.log("IDS ####### ",channel.id, state.selectedChannel.id)
-    setState((prevState:any)=>{
+    setState((prevState) => {
       return {
         ...prevState,
-          selectedChannel:{
+        selectedChannel: {
           id:channel.id,
-          url:channel.url
-        }
+          url: channel.url,
+        },
+      };
+    });
+  }
+
+  function toggleFavorite(channelId: number) {
+    if (!Number.isSafeInteger(channelId) || channelId <= 0) return;
+
+    setFavoriteChannelIds((currentFavorites) => {
+      const nextFavorites = new Set(currentFavorites);
+      if (nextFavorites.has(channelId)) {
+        nextFavorites.delete(channelId);
+      } else {
+        nextFavorites.add(channelId);
       }
-    })
+      return nextFavorites;
+    });
   }
 
   function CountDown({ speed }: { speed: number }) {
@@ -269,6 +312,19 @@ function Television({ channels }: { channels: Channel[] }) {
     Sai: "/sainew1.png",
     Hanuman: "/hanuman.png",
   };
+  const currentChannel = channels.find(
+    (channel) => channel.id === state.selectedChannel.id,
+  );
+  const currentChannelIsFavorite = favoriteChannelIds.has(
+    state.selectedChannel.id,
+  );
+  const visibleChannels =
+    state.selectedMenu === "Favorites"
+      ? channels.filter((channel) => favoriteChannelIds.has(channel.id))
+      : channels.filter(
+          (channel) =>
+            channel.category === state.selectedMenu.toLowerCase(),
+        );
 
   return (
     <>
@@ -289,6 +345,25 @@ function Television({ channels }: { channels: Channel[] }) {
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             ></iframe>
           </ul>
+
+          <div className={favoriteRow}>
+            <button
+              type="button"
+              className={favoriteButton}
+              aria-label={
+                currentChannelIsFavorite
+                  ? `Remove ${currentChannel?.station ?? "channel"} from favorites`
+                  : `Add ${currentChannel?.station ?? "channel"} to favorites`
+              }
+              aria-pressed={currentChannelIsFavorite}
+              disabled={!currentChannel}
+              onClick={() => {
+                if (currentChannel) toggleFavorite(currentChannel.id);
+              }}
+            >
+              {currentChannelIsFavorite ? "❤️" : "🩶"}
+            </button>
+          </div>
 
           <div onClick={displayMenu} className={selectedMenuItem}>
             <div></div>
@@ -324,6 +399,14 @@ function Television({ channels }: { channels: Channel[] }) {
 
           {state.showMenu && (
             <div className={menu}>
+              {state.selectedMenu !== "Favorites" && (
+                <div
+                  onClick={() => updateSelectedMenu("Favorites")}
+                  className={menuItem}
+                >
+                  ❤️ Favorites
+                </div>
+              )}
               {state.selectedMenu !== "Travel" && (
                 <div
                   onClick={() => updateSelectedMenu("Travel")}
@@ -391,11 +474,10 @@ function Television({ channels }: { channels: Channel[] }) {
         <div className={scrollable}>
           {!state.showMenu && (
             <div className={grid}>
-              {channels
-                ?.filter((channel) => {
-                  return channel.category === state.selectedMenu.toLowerCase();
-                })
-                ?.map?.((channel) => {
+              {visibleChannels.length === 0 && state.selectedMenu === "Favorites" ? (
+                <div className={emptyFavorites}>No favorite TV channels yet.</div>
+              ) : (
+                visibleChannels.map((channel) => {
                   return (
                     <React.Fragment key={channel.id}>
                       <div
@@ -410,7 +492,8 @@ function Television({ channels }: { channels: Channel[] }) {
                       </div>
                     </React.Fragment>
                   );
-                })}
+                })
+              )}
             </div>
           )}
         </div>
@@ -461,6 +544,9 @@ const {
   mediaSwitch,
   headerSection,
   scrollable,
+  favoriteRow,
+  favoriteButton,
+  emptyFavorites,
   author,
   c1,
   c2,

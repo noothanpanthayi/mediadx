@@ -173,7 +173,7 @@ function Radio({ stations }: { stations: any }) {
       <audio ref={audioRef} />
       <div className={radio}>
         <div className={titlePanel}>
-          <div>Media DX</div>
+          <div>MediaDX</div>
           <div></div>
           <div>HD Radio</div>
         </div>
