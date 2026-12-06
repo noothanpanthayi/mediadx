@@ -73,16 +73,17 @@
   grid-template-columns: repeat(auto-fill, minmax(108, 1fr));
   grid-gap: 5px;
   margin: 5px 18px;
-  margin-top: 355px;
+  margin-top: 358px;
 }
 
 .favoriteRow {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   gap: 8px;
-  height: 40px;
-  margin: 3px 20px;
+  height: auto;
+  margin: 0 20px;
+  padding: 2px 0 0;
   color: #fff;
   font-weight: bold;
 }
@@ -91,8 +92,9 @@
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   min-height: 40px;
+  margin-bottom: 6px;
   padding: 5px 10px;
   box-sizing: border-box;
   border: 1px solid #526273;
@@ -102,8 +104,9 @@
 }
 
 .favoriteButton {
+  margin-left: auto;
   border: 0;
-  padding: 2px 6px;
+  padding: 2px 0;
   background: transparent;
   cursor: pointer;
   font-size: 24px;
@@ -128,7 +131,7 @@
   }
 
   .grid {
-    margin-top: 556px;
+    margin-top: 559px;
   }
 }
 
