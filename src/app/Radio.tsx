@@ -1,6 +1,24 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
+import {
+  DndContext,
+  KeyboardCode,
+  KeyboardSensor,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from "@dnd-kit/sortable";
 import styles from "./radio.module.css";
 import Image from "next/image";
 // import { Timestamp } from "next/dist/server/lib/cache-handlers/types";
@@ -33,6 +51,7 @@ interface RadioState {
 }
 
 const FAVORITES_STORAGE_KEY = "mediadx-favorite-station-ids";
+const FAVORITE_ORDER_STORAGE_KEY = "mediadx-favorite-station-order";
 const RADIO_VIEW_STORAGE_KEY = "mediadx-last-radio-view";
 
 interface SavedRadioView {
@@ -46,6 +65,27 @@ function isStationIdList(value: unknown): value is number[] {
     Array.isArray(value) &&
     value.every((id: unknown) => Number.isSafeInteger(id))
   );
+}
+
+function getOrderedFavoriteStations(
+  stations: Station[],
+  favoriteStationIds: Set<number>,
+  favoriteStationOrder: number[],
+): Station[] {
+  const stationsById = new Map(stations.map((station) => [station.id, station]));
+  const orderedFavorites = favoriteStationOrder.flatMap((id) => {
+    const station = stationsById.get(id);
+    return station && favoriteStationIds.has(id) ? [station] : [];
+  });
+  const orderedIds = new Set(orderedFavorites.map((station) => station.id));
+
+  return [
+    ...orderedFavorites,
+    ...stations.filter(
+      (station) =>
+        favoriteStationIds.has(station.id) && !orderedIds.has(station.id),
+    ),
+  ];
 }
 
 function isSavedRadioView(value: unknown): value is SavedRadioView {
@@ -69,16 +109,35 @@ function Radio({ stations }: { stations: Station[] }) {
     () => new Set(),
   );
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
+  const [favoriteStationOrder, setFavoriteStationOrder] = useState<number[]>(
+    () => [],
+  );
+  const [favoriteOrderLoaded, setFavoriteOrderLoaded] = useState(false);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const [radioViewLoaded, setRadioViewLoaded] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const radioViewRestoredRef = useRef(false);
+  const suppressFavoriteClickRef = useRef(false);
   const autoSkipRef = useRef({
     category: "",
     attemptedStationIds: new Set<number>(),
   });
+  const dragSensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 5 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: {
+        start: [KeyboardCode.Space],
+        cancel: [KeyboardCode.Esc],
+        end: [KeyboardCode.Space],
+      },
+    }),
+  );
 
   // Sleep timer state - track minutes directly
   const [sleepMinutes, setSleepMinutes] = useState<number>(0);
@@ -122,6 +181,56 @@ function Radio({ stations }: { stations: Station[] }) {
       console.error("Failed to save radio favorites to local storage.", error);
     }
   }, [favoriteStationIds, favoritesLoaded]);
+
+  useEffect(() => {
+    try {
+      const savedOrder = window.localStorage.getItem(
+        FAVORITE_ORDER_STORAGE_KEY,
+      );
+      if (savedOrder !== null) {
+        const parsedOrder: unknown = JSON.parse(savedOrder);
+        if (isStationIdList(parsedOrder)) {
+          setFavoriteStationOrder([...new Set(parsedOrder)]);
+        } else {
+          console.error("Saved radio favorite order has an invalid format.");
+        }
+      }
+    } catch (error) {
+      console.error(
+        "Failed to load radio favorite order from local storage.",
+        error,
+      );
+    } finally {
+      setFavoriteOrderLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!favoritesLoaded || !favoriteOrderLoaded) return;
+
+    try {
+      const orderedIds = getOrderedFavoriteStations(
+        stations,
+        favoriteStationIds,
+        favoriteStationOrder,
+      ).map((station) => station.id);
+      window.localStorage.setItem(
+        FAVORITE_ORDER_STORAGE_KEY,
+        JSON.stringify(orderedIds),
+      );
+    } catch (error) {
+      console.error(
+        "Failed to save radio favorite order to local storage.",
+        error,
+      );
+    }
+  }, [
+    favoriteOrderLoaded,
+    favoriteStationIds,
+    favoriteStationOrder,
+    favoritesLoaded,
+    stations,
+  ]);
 
   const [state, setState] = useState<RadioState>({
     showMenu: false,
@@ -216,6 +325,12 @@ function Radio({ stations }: { stations: Station[] }) {
   function toggleFavorite(stationId: number) {
     if (!Number.isSafeInteger(stationId) || stationId <= 0) return;
 
+    const isFavorite = favoriteStationIds.has(stationId);
+    const currentOrder = getOrderedFavoriteStations(
+      stations,
+      favoriteStationIds,
+      favoriteStationOrder,
+    ).map((station) => station.id);
     setFavoriteStationIds((currentFavorites) => {
       const nextFavorites = new Set(currentFavorites);
       if (nextFavorites.has(stationId)) {
@@ -225,6 +340,48 @@ function Radio({ stations }: { stations: Station[] }) {
       }
       return nextFavorites;
     });
+    setFavoriteStationOrder(
+      isFavorite
+        ? currentOrder.filter((id) => id !== stationId)
+        : [...currentOrder, stationId],
+    );
+  }
+
+  function handleFavoriteDragEnd({ active, over }: DragEndEvent) {
+    window.setTimeout(() => {
+      suppressFavoriteClickRef.current = false;
+    }, 0);
+
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = visibleStations.findIndex(
+      (station) => station.id === active.id,
+    );
+    const newIndex = visibleStations.findIndex(
+      (station) => station.id === over.id,
+    );
+    if (oldIndex < 0 || newIndex < 0) return;
+
+    setFavoriteStationOrder(
+      arrayMove(
+        visibleStations.map((station) => station.id),
+        oldIndex,
+        newIndex,
+      ),
+    );
+  }
+
+  function handleFavoriteDragStart() {
+    suppressFavoriteClickRef.current = true;
+  }
+
+  function playFavoriteStation(station: Station) {
+    if (suppressFavoriteClickRef.current) {
+      suppressFavoriteClickRef.current = false;
+      return;
+    }
+
+    doPlay(station);
   }
 
   function toggleFavoritesView() {
@@ -544,7 +701,11 @@ function Radio({ stations }: { stations: Station[] }) {
 
     const mediaSession = navigator.mediaSession;
     const navigationStations = showFavoritesOnly
-      ? stations.filter((station) => favoriteStationIds.has(station.id))
+      ? getOrderedFavoriteStations(
+          stations,
+          favoriteStationIds,
+          favoriteStationOrder,
+        )
       : stations.filter(
           (station) => station.category === state.selectedMenu.toLowerCase(),
         );
@@ -597,6 +758,7 @@ function Radio({ stations }: { stations: Station[] }) {
     };
   }, [
     favoriteStationIds,
+    favoriteStationOrder,
     showFavoritesOnly,
     state.playerOn,
     state.selectedMenu,
@@ -732,11 +894,15 @@ function Radio({ stations }: { stations: Station[] }) {
   const currentStationIsFavorite = favoriteStationIds.has(
     state.selectedStation.id,
   );
-  const visibleStations = stations.filter((station) =>
-    showFavoritesOnly
-      ? favoriteStationIds.has(station.id)
-      : station.category === state.selectedMenu.toLowerCase(),
-  );
+  const visibleStations = showFavoritesOnly
+    ? getOrderedFavoriteStations(
+        stations,
+        favoriteStationIds,
+        favoriteStationOrder,
+      )
+    : stations.filter(
+        (station) => station.category === state.selectedMenu.toLowerCase(),
+      );
 
   return (
     <>
@@ -1136,20 +1302,48 @@ function Radio({ stations }: { stations: Station[] }) {
         <div className={scrollable}>
           {!state.showMenu && (
             <div className={grid}>
-              {visibleStations.map((station) => (
-                <React.Fragment key={station.id}>
-                  <div
-                    onClick={() => doPlay(station)}
-                    className={
-                      station.id === state.selectedStation?.id
-                        ? selectedRadioTile
-                        : radioTile
-                    }
+              {showFavoritesOnly && visibleStations.length > 0 ? (
+                <DndContext
+                  sensors={dragSensors}
+                  collisionDetection={closestCenter}
+                  onDragStart={handleFavoriteDragStart}
+                  onDragEnd={handleFavoriteDragEnd}
+                  onDragCancel={() => {
+                    window.setTimeout(() => {
+                      suppressFavoriteClickRef.current = false;
+                    }, 0);
+                  }}
+                >
+                  <SortableContext
+                    items={visibleStations.map((station) => station.id)}
+                    strategy={rectSortingStrategy}
                   >
-                    {station.medianameshort}
-                  </div>
-                </React.Fragment>
-              ))}
+                    {visibleStations.map((station) => (
+                      <SortableFavoriteTile
+                        key={station.id}
+                        station={station}
+                        isSelected={station.id === state.selectedStation?.id}
+                        onPlay={playFavoriteStation}
+                      />
+                    ))}
+                  </SortableContext>
+                </DndContext>
+              ) : (
+                visibleStations.map((station) => (
+                  <React.Fragment key={station.id}>
+                    <div
+                      onClick={() => doPlay(station)}
+                      className={
+                        station.id === state.selectedStation?.id
+                          ? selectedRadioTile
+                          : radioTile
+                      }
+                    >
+                      {station.medianameshort}
+                    </div>
+                  </React.Fragment>
+                ))
+              )}
               {showFavoritesOnly && visibleStations.length === 0 && (
                 <div className={emptyFavorites}>
                   No favorite radio stations yet.
@@ -1168,6 +1362,48 @@ function Radio({ stations }: { stations: Station[] }) {
         </div>
       </div>
     </>
+  );
+}
+
+function SortableFavoriteTile({
+  station,
+  isSelected,
+  onPlay,
+}: {
+  station: Station;
+  isSelected: boolean;
+  onPlay: (station: Station) => void;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: station.id });
+  const style: React.CSSProperties = {
+    transform: transform
+      ? `translate3d(${transform.x}px, ${transform.y}px, 0)`
+      : undefined,
+    transition,
+    zIndex: isDragging ? 1 : undefined,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      onClick={() => onPlay(station)}
+      onKeyUp={(event) => {
+        if (event.key === "Enter") onPlay(station);
+      }}
+      {...attributes}
+      {...listeners}
+      className={`${isSelected ? selectedRadioTile : radioTile} ${styles.favoriteDragTile} ${isDragging ? styles.favoriteDragTileDragging : ""}`}
+    >
+      {station.medianameshort}
+    </div>
   );
 }
 
