@@ -1063,8 +1063,8 @@ function Radio({ stations }: { stations: Station[] }) {
             </li>
             <li>
               <div className={courtesy}>
-                <div></div>
-                {/* <div>
+                {/* <div></div> */}
+                <div>
                 Courtesy:
                 <a
                   onClick={(e) => e?.stopPropagation()}
@@ -1073,7 +1073,7 @@ function Radio({ stations }: { stations: Station[] }) {
                 >
                   {state.selectedStation?.courtesy}
                 </a>
-              </div> */}
+              </div>
                 <div className={dateTime}>
                   {showDateTime()}
                   <button
