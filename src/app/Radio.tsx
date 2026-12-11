@@ -1065,7 +1065,7 @@ function Radio({ stations }: { stations: Station[] }) {
               <div className={courtesy}>
                 {/* <div></div> */}
                 <div>
-                Courtesy:
+                Courtesy&nbsp;
                 <a
                   onClick={(e) => e?.stopPropagation()}
                   target="_blank"
