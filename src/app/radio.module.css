@@ -637,7 +637,8 @@
   display: flex;
   justify-content: space-between;
   padding: 10px 25px;
-  background: linear-gradient(to bottom, darkblue, #007bff, #000);
+  /* background: linear-gradient(to bottom, darkblue, #007bff, #000); */
+  background: linear-gradient(#007CFF,#007CFF,blue,black,black,#000);
   font-size: 12px;
   color: white;
 }
