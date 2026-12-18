@@ -164,7 +164,7 @@ export default function TermsOfUsePage() {
           <address>
             <strong>MediaDX</strong>
             <br />
-            Email: <a href="mailto:mediadx@hotmail.com">mediadx@hotmail.com</a>
+            Email: <a href="mailto:mediadx@outlook.com">mediadx@outlook.com</a>
           </address>
         </section>
         <Link className={styles.bottomLink} href="/">

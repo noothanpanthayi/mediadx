@@ -37,7 +37,7 @@ export default function AboutPage() {
         <p>
           Contact:{" "}
           <strong>
-            <a href="mailto:mediadx@hotmail.com">mediadx@hotmail.com</a>
+            <a href="mailto:mediadx@outlook.com">mediadx@outlook.com</a>
           </strong>
         </p>
 
