@@ -20,7 +20,6 @@ const Footer = () => {
       )}
 
       <div className={footer}>
-        <div>&copy; {new Date().getFullYear()} MediaDX. All rights reserved.</div>
         <nav className={footerLinks} aria-label="Footer">
           <Link className={footerLink} href="/disclaimer">Disclaimer</Link>
           <Link className={footerLink} href="/privacy-policy">Privacy Policy</Link>
@@ -28,6 +27,7 @@ const Footer = () => {
           <Link className={footerLink} href="/contact-us">Contact</Link>
           <Link className={footerLink} href="/about">About</Link>
         </nav>
+        <div>&copy; {new Date().getFullYear()} MediaDX. All rights reserved.</div>
         {/* <div onClick={() => setMenuOpen(!menuOpen)} className={burgerMenu}>
           &#x2630;
         </div> */}
