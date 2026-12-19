@@ -8,7 +8,7 @@
 
 .content {
   width: min(860px, calc(100% - 32px));
-  margin: 32px auto 48px;
+  margin: 32px auto 0;
   padding: 36px;
   border-radius: 12px;
   background: white;
@@ -85,7 +85,7 @@
 @media (max-width: 600px) {
   .content {
     width: calc(100% - 24px);
-    margin: 12px auto 24px;
+    margin: 12px auto 0;
     padding: 24px 18px;
   }
 }
