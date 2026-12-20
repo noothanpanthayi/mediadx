@@ -68,15 +68,15 @@
 .categoryArea {
   position: relative;
   z-index: 30;
-  width: 76%;
-  margin: 28px auto 0;
+  width: 60%;
+  margin: -12px auto 0;
 }
 
 .categoryButton {
   width: 100%;
-  min-height: 58px;
+  min-height: 68px;
   border: 0;
-  border-radius: 29px;
+  border-radius: 34px;
   background: linear-gradient(to bottom, #000, #007bff, #000);
   color: #fff;
   display: flex;

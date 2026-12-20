@@ -39,10 +39,6 @@ export default function WatchRadio({
   const hlsRef = useRef<Hls | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressTriggeredRef = useRef(false);
-  const volumeGestureRef = useRef({
-    pointerId: -1,
-    startAngle: 0,
-  });
 
   useEffect(() => {
     try {
@@ -165,51 +161,11 @@ export default function WatchRadio({
 
   function changeVolume(amount: number) {
     setVolume((currentVolume) => {
-      const nextVolume = Math.max(0, Math.min(100, currentVolume + amount));
+      const steppedVolume = Math.round(currentVolume / 5) * 5;
+      const nextVolume = Math.max(0, Math.min(100, steppedVolume + amount));
       if (audioRef.current) audioRef.current.volume = nextVolume / 100;
       return nextVolume;
     });
-  }
-
-  function getPointerAngle(event: React.PointerEvent<HTMLDivElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    return (
-      (Math.atan2(
-        event.clientY - (rect.top + rect.height / 2),
-        event.clientX - (rect.left + rect.width / 2),
-      ) *
-        180) /
-      Math.PI
-    );
-  }
-
-  function handleVolumePointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    volumeGestureRef.current = {
-      pointerId: event.pointerId,
-      startAngle: getPointerAngle(event),
-    };
-  }
-
-  function handleVolumePointerMove(event: React.PointerEvent<HTMLDivElement>) {
-    const gesture = volumeGestureRef.current;
-    if (gesture.pointerId !== event.pointerId) return;
-
-    const angle = getPointerAngle(event);
-    let difference = angle - gesture.startAngle;
-    if (difference > 180) difference -= 360;
-    if (difference < -180) difference += 360;
-    if (Math.abs(difference) < 0.5) return;
-
-    gesture.startAngle = angle;
-    setVolume((current) =>
-      Math.max(0, Math.min(100, Math.round(current + difference / 3.6))),
-    );
-  }
-
-  function handleVolumePointerUp(event: React.PointerEvent<HTMLDivElement>) {
-    if (volumeGestureRef.current.pointerId !== event.pointerId) return;
-    volumeGestureRef.current.pointerId = -1;
   }
 
   function toggleFavorite(stationId: number) {
