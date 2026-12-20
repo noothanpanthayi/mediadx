@@ -1,7 +1,7 @@
 "use client";
 
 import Hls from "hls.js";
-import { CSSProperties, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./watch.module.css";
 
 interface Station {
@@ -27,10 +27,10 @@ export default function WatchRadio({
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [showStations, setShowStations] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [volume, setVolume] = useState(70);
   const audioRef = useRef<HTMLAudioElement>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressTriggeredRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -53,10 +53,6 @@ export default function WatchRadio({
   }, [favorites]);
 
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume / 100;
-  }, [volume]);
-
-  useEffect(() => {
     return () => hlsRef.current?.destroy();
   }, []);
 
@@ -74,7 +70,6 @@ export default function WatchRadio({
     if (!audio) return;
 
     setSelectedStation(station);
-    setLoading(true);
     stopHls();
     audio.pause();
 
@@ -90,7 +85,6 @@ export default function WatchRadio({
     try {
       await audio.play();
     } catch {
-      setLoading(false);
       setPlaying(false);
     }
   }
@@ -98,7 +92,7 @@ export default function WatchRadio({
   function togglePlayback() {
     const audio = audioRef.current;
     if (!audio) return;
-    if (selectedStation && (!audio.src || audio.src !== selectedStation.stream)) {
+    if (selectedStation && !audio.src) {
       void playStation(selectedStation);
       return;
     }
@@ -109,21 +103,33 @@ export default function WatchRadio({
     }
   }
 
-  function navigate(direction: -1 | 1) {
-    if (!visibleStations.length) return;
-    const currentIndex = selectedStation
-      ? visibleStations.findIndex(
-          (station) => station.id === selectedStation.id,
-        )
-      : -1;
-    const nextIndex =
-      currentIndex < 0
-        ? direction === 1
-          ? 0
-          : visibleStations.length - 1
-        : (currentIndex + direction + visibleStations.length) %
-          visibleStations.length;
-    void playStation(visibleStations[nextIndex]);
+  function handleStationTap(station: Station) {
+    if (longPressTriggeredRef.current) {
+      longPressTriggeredRef.current = false;
+      return;
+    }
+    if (station.id !== selectedStation?.id) {
+      void playStation(station);
+      return;
+    }
+
+    togglePlayback();
+  }
+
+  function startLongPress(stationId: number) {
+    longPressTriggeredRef.current = false;
+    longPressTimerRef.current = setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      toggleFavorite(stationId);
+      if ("vibrate" in navigator) navigator.vibrate(30);
+    }, 550);
+  }
+
+  function cancelLongPress() {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
   }
 
   function toggleFavorite(stationId: number) {
@@ -135,41 +141,21 @@ export default function WatchRadio({
     });
   }
 
-  const ringStyle = {
-    "--volume-angle": `${volume * 3.6}deg`,
-  } as CSSProperties;
-
   return (
     <main className={styles.watchPage}>
-      <section className={styles.watchShell}>
+      <section
+        className={styles.watchShell}
+      >
         <audio
           ref={audioRef}
           onPlaying={() => {
-            setLoading(false);
             setPlaying(true);
           }}
           onPause={() => setPlaying(false)}
         />
 
         <div className={styles.watchHeader}>
-          <button
-            type="button"
-            className={styles.roundButton}
-            onClick={() => setShowStations((shown) => !shown)}
-            aria-label={showStations ? "Show now playing" : "Show stations"}
-          >
-            {showStations ? "◀" : "≡"}
-          </button>
           <span>{showStations ? "Stations" : "MediaDX"}</span>
-          <button
-            type="button"
-            className={styles.favoriteFilter}
-            onClick={() => setFavoritesOnly((value) => !value)}
-            aria-pressed={favoritesOnly}
-            aria-label="Show favorite stations"
-          >
-            ♥
-          </button>
         </div>
 
         {showStations ? (
@@ -184,8 +170,12 @@ export default function WatchRadio({
                   }`}
                   key={station.id}
                   onClick={() => {
-                    setShowStations(false);
-                    void playStation(station);
+                    if (station.id !== selectedStation?.id) {
+                      setShowStations(false);
+                      void playStation(station);
+                    } else {
+                      togglePlayback();
+                    }
                   }}
                 >
                   <div className={styles.stationText}>
@@ -215,57 +205,43 @@ export default function WatchRadio({
           </div>
         ) : (
           <div className={styles.player}>
-            <div className={styles.nowPlaying}>
-              <strong>{selectedStation?.medianame ?? "Select station"}</strong>
-              <small>{loading ? "Loading…" : selectedStation?.location}</small>
-            </div>
-
-            <div className={styles.volumeDial} style={ringStyle}>
-              <div className={styles.volumeInner}>
+            <div className={styles.playerChannelList}>
+              {visibleStations.map((station) => (
                 <button
                   type="button"
-                  onClick={() => setVolume((value) => Math.max(0, value - 5))}
-                  aria-label="Decrease volume"
+                  key={station.id}
+                  className={`${styles.playerChannelTile} ${
+                    station.id === selectedStation?.id ? styles.active : ""
+                  } ${station.id === selectedStation?.id && playing ? styles.playing : ""}`}
+                  onClick={() => handleStationTap(station)}
+                  onPointerDown={() => startLongPress(station.id)}
+                  onPointerUp={cancelLongPress}
+                  onPointerCancel={cancelLongPress}
+                  onPointerLeave={cancelLongPress}
                 >
-                  −
+                  <span>{station.medianame}</span>
+                  <small>{station.location || station.category}</small>
+                  {favorites.has(station.id) && (
+                    <b className={styles.favoriteMark} aria-hidden="true">❤️</b>
+                  )}
                 </button>
-                <strong>{volume}%</strong>
-                <button
-                  type="button"
-                  onClick={() => setVolume((value) => Math.min(100, value + 5))}
-                  aria-label="Increase volume"
-                >
-                  +
-                </button>
-              </div>
+              ))}
             </div>
-
-            <div className={styles.controls}>
+            <footer className={styles.watchFooter}>
               <button
                 type="button"
-                className={styles.sideControl}
-                onClick={() => navigate(-1)}
-                aria-label="Previous station"
+                className={`${styles.favoriteFilterButton} ${
+                  favoritesOnly ? styles.favoriteFilterActive : ""
+                }`}
+                onClick={() => setFavoritesOnly((value) => !value)}
+                aria-pressed={favoritesOnly}
+                aria-label={
+                  favoritesOnly ? "Show all channels" : "Show favorite channels"
+                }
               >
-                ◀
+                {favoritesOnly ? "❤️" : "🤍"}
               </button>
-              <button
-                type="button"
-                className={styles.playControl}
-                onClick={togglePlayback}
-                aria-label={playing ? "Pause" : "Play"}
-              >
-                {playing ? "Ⅱ" : "▶"}
-              </button>
-              <button
-                type="button"
-                className={styles.sideControl}
-                onClick={() => navigate(1)}
-                aria-label="Next station"
-              >
-                ▶
-              </button>
-            </div>
+            </footer>
           </div>
         )}
       </section>
