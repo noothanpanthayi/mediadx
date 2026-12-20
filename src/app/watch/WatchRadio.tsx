@@ -284,51 +284,6 @@ export default function WatchRadio({
           </div>
         ) : (
           <div className={styles.player}>
-            <button
-              type="button"
-              className={styles.watchPlayButton}
-              onClick={() => togglePlayback()}
-              aria-label={playing ? "Pause" : "Play"}
-            >
-              {playing ? "Ⅱ" : "▶"}
-            </button>
-            <button
-              type="button"
-              className={styles.watchVolumeButton}
-              onClick={() => setShowVolume((shown) => !shown)}
-              aria-label="Show volume control"
-              aria-expanded={showVolume}
-            >
-              <span aria-hidden="true" className={styles.volumeSpeakerIcon}>
-                <span className={styles.speakerCone} />
-                <span className={styles.speakerWaveOne} />
-                <span className={styles.speakerWaveTwo} />
-              </span>
-            </button>
-            {showVolume && (
-              <div className={styles.watchVolumePopover}>
-                <span>Volume</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="100"
-                  step="6"
-                  value={volume}
-                  onChange={(event) => {
-                    const nextVolume = Number(event.target.value);
-                    setVolume(nextVolume);
-                    if (audioRef.current) audioRef.current.volume = nextVolume / 100;
-                    if (volumePopoverTimerRef.current) {
-                      clearTimeout(volumePopoverTimerRef.current);
-                    }
-                    volumePopoverTimerRef.current = setTimeout(() => {
-                      setShowVolume(false);
-                    }, 2000);
-                  }}
-                />
-                <strong>{volume}%</strong>
-              </div>
-            )}
             {!showCategories && (
             <div className={styles.playerChannelList}>
               {visibleStations.map((station) => (
@@ -361,6 +316,21 @@ export default function WatchRadio({
             <footer className={styles.watchFooter}>
               <button
                 type="button"
+                className={styles.watchPlayButton}
+                onClick={() => togglePlayback()}
+                aria-label={playing ? "Pause" : "Play"}
+              >
+                {playing ? (
+                  <span className={styles.pauseIcon} aria-hidden="true">
+                    <i />
+                    <i />
+                  </span>
+                ) : (
+                  "▶"
+                )}
+              </button>
+              <button
+                type="button"
                 className={`${styles.favoriteFilterButton} ${
                   favoritesOnly ? styles.favoriteFilterActive : ""
                 }`}
@@ -372,7 +342,44 @@ export default function WatchRadio({
               >
                 {favoritesOnly ? "❤️" : "🤍"}
               </button>
+              <button
+                type="button"
+                className={styles.watchVolumeButton}
+                onClick={() => setShowVolume((shown) => !shown)}
+                aria-label="Show volume control"
+                aria-expanded={showVolume}
+              >
+                <span aria-hidden="true" className={styles.volumeSpeakerIcon}>
+                  <span className={styles.speakerCone} />
+                  <span className={styles.speakerWaveOne} />
+                  <span className={styles.speakerWaveTwo} />
+                </span>
+              </button>
             </footer>
+            )}
+            {showVolume && !showCategories && (
+              <div className={styles.watchVolumePopover}>
+                <span>Volume</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="6"
+                  value={volume}
+                  onChange={(event) => {
+                    const nextVolume = Number(event.target.value);
+                    setVolume(nextVolume);
+                    if (audioRef.current) audioRef.current.volume = nextVolume / 100;
+                    if (volumePopoverTimerRef.current) {
+                      clearTimeout(volumePopoverTimerRef.current);
+                    }
+                    volumePopoverTimerRef.current = setTimeout(() => {
+                      setShowVolume(false);
+                    }, 2000);
+                  }}
+                />
+                <strong>{volume}%</strong>
+              </div>
             )}
           </div>
         )}
