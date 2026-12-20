@@ -21,11 +21,17 @@ export default function WatchRadio({
   stations: Station[];
 }) {
   const [selectedStation, setSelectedStation] = useState<Station | null>(
-    stations[0] ?? null,
+    stations.find(
+      (station) => station.category.toLowerCase() === "hindi",
+    ) ??
+      stations[0] ??
+      null,
   );
   const [favorites, setFavorites] = useState<Set<number>>(new Set());
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [showStations, setShowStations] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("Hindi");
+  const [showCategories, setShowCategories] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [volume, setVolume] = useState(70);
@@ -68,7 +74,20 @@ export default function WatchRadio({
 
   const visibleStations = favoritesOnly
     ? stations.filter((station) => favorites.has(station.id))
-    : stations;
+    : stations.filter(
+        (station) =>
+          station.category.toLowerCase() === selectedCategory.toLowerCase(),
+      );
+
+  const categories = [
+    "Artists",
+    "Music",
+    "International",
+    "Hindi",
+    "Malayalam",
+    "Tamil",
+    "Devotional",
+  ];
 
   function stopHls() {
     hlsRef.current?.destroy();
@@ -144,6 +163,14 @@ export default function WatchRadio({
     }
   }
 
+  function changeVolume(amount: number) {
+    setVolume((currentVolume) => {
+      const nextVolume = Math.max(0, Math.min(100, currentVolume + amount));
+      if (audioRef.current) audioRef.current.volume = nextVolume / 100;
+      return nextVolume;
+    });
+  }
+
   function getPointerAngle(event: React.PointerEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     return (
@@ -214,6 +241,37 @@ export default function WatchRadio({
         </div>
 
         {!showStations && (
+          <div className={styles.categoryArea}>
+            <button
+              type="button"
+              className={styles.categoryButton}
+              onClick={() => setShowCategories((shown) => !shown)}
+              aria-expanded={showCategories}
+            >
+              <span>{selectedCategory}</span>
+              <span aria-hidden="true">{showCategories ? "▲" : "▼"}</span>
+            </button>
+            {showCategories && (
+              <div className={styles.categoryMenu}>
+                {categories.map((category, index) => (
+                  <button
+                    type="button"
+                    key={category}
+                    className={`${styles.categoryOption} ${styles[`categoryColor${index + 1}`]}`}
+                    onClick={() => {
+                      setSelectedCategory(category);
+                      setShowCategories(false);
+                    }}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {!showStations && (
           <div
             className={styles.volumeRing}
             style={{ "--volume-angle": `${volume * 3.6}deg` } as React.CSSProperties}
@@ -272,6 +330,7 @@ export default function WatchRadio({
           </div>
         ) : (
           <div className={styles.player}>
+            {!showCategories && (
             <div className={styles.playerChannelList}>
               {visibleStations.map((station) => (
                 <button
@@ -298,7 +357,16 @@ export default function WatchRadio({
                 </button>
               ))}
             </div>
+            )}
             <footer className={styles.watchFooter}>
+              <button
+                type="button"
+                className={styles.volumeButton}
+                onClick={() => changeVolume(-5)}
+                aria-label="Decrease volume"
+              >
+                −
+              </button>
               <button
                 type="button"
                 className={`${styles.favoriteFilterButton} ${
@@ -311,6 +379,14 @@ export default function WatchRadio({
                 }
               >
                 {favoritesOnly ? "❤️" : "🤍"}
+              </button>
+              <button
+                type="button"
+                className={styles.volumeButton}
+                onClick={() => changeVolume(5)}
+                aria-label="Increase volume"
+              >
+                +
               </button>
             </footer>
           </div>

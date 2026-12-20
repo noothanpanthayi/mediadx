@@ -65,13 +65,95 @@
   animation: watchHourglass 1.2s infinite;
 }
 
+.categoryArea {
+  position: relative;
+  z-index: 30;
+  width: 76%;
+  margin: 28px auto 0;
+}
+
+.categoryButton {
+  width: 100%;
+  min-height: 58px;
+  border: 0;
+  border-radius: 29px;
+  background: linear-gradient(to bottom, #000, #007bff, #000);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  font-size: clamp(16px, 5vmin, 22px);
+  font-weight: 700;
+}
+
+.categoryButton span:first-child {
+  text-align: center;
+}
+
+.categoryButton span:last-child {
+  position: absolute;
+  right: 12px;
+}
+
+.categoryMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  width: 104%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 3px;
+  max-height: 72vmin;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 3px;
+}
+
+.categoryOption {
+  min-height: 8vmin;
+  border: 0;
+  border-radius: 4.5vmin;
+  color: #fff;
+  font-size: clamp(18px, 6vmin, 24px);
+  font-weight: 700;
+}
+
+.categoryColor1 {
+  background: linear-gradient(#ff4800, #ff8500);
+}
+
+.categoryColor2 {
+  background: linear-gradient(#6a00f4, #8900f2);
+}
+
+.categoryColor3 {
+  background: linear-gradient(green, #00e676);
+}
+
+.categoryColor4 {
+  background: linear-gradient(#db0707, #dc2b08);
+}
+
+.categoryColor5 {
+  background: linear-gradient(#004cff, #00afff);
+}
+
+.categoryColor6 {
+  background: linear-gradient(#004d40, #4caf50);
+}
+
+.categoryColor7 {
+  background: linear-gradient(darkred, maroon);
+}
+
 .player {
   position: relative;
   flex: 1;
   min-height: 0;
   display: grid;
   grid-template-rows: minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   justify-items: center;
 }
 
@@ -88,14 +170,14 @@
   -webkit-mask:
     radial-gradient(
       farthest-side,
-      transparent calc(100% - 10px),
-      #000 calc(100% - 9px)
+      transparent calc(100% - 19px),
+      #000 calc(100% - 18px)
     );
   mask:
     radial-gradient(
       farthest-side,
-      transparent calc(100% - 10px),
-      #000 calc(100% - 9px)
+      transparent calc(100% - 19px),
+      #000 calc(100% - 18px)
     );
 }
 
@@ -108,12 +190,13 @@
 .playerChannelList {
   position: relative;
   z-index: 10;
-  width: 88%;
-  max-height: 58vmin;
+  width: 82%;
+  max-height: 54vmin;
+  margin-top: 12px;
   overflow-y: auto;
   display: grid;
-  gap: 1.6vmin;
-  padding: 3vmin 0 2vmin;
+  gap: 1.2vmin;
+  padding: 2px 0 2vmin;
   scrollbar-width: none;
   scroll-snap-type: y proximity;
   overscroll-behavior: contain;
@@ -182,9 +265,23 @@
   position: relative;
   z-index: 10;
   display: grid;
-  place-items: center;
+  grid-template-columns: 34px 34px 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 34px;
   flex: 0 0 34px;
+}
+
+.volumeButton {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #263449;
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
 }
 
 .favoriteFilterButton {
