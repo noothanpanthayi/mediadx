@@ -642,25 +642,32 @@ function Radio({ stations }: { stations: Station[] }) {
       }
 
       const autoSkip = autoSkipRef.current;
-      if (autoSkip.category !== loadingStation.category) {
-        autoSkip.category = loadingStation.category;
+      const navigationKey = showFavoritesOnly ? "favorites" : loadingStation.category;
+      if (autoSkip.category !== navigationKey) {
+        autoSkip.category = navigationKey;
         autoSkip.attemptedStationIds.clear();
       }
       autoSkip.attemptedStationIds.add(loadingStation.id);
 
-      const categoryStations = stations.filter(
-        (station) => station.category === loadingStation.category,
-      );
-      const currentIndex = categoryStations.findIndex(
+      const navigationStations = showFavoritesOnly
+        ? getOrderedFavoriteStations(
+            stations,
+            favoriteStationIds,
+            favoriteStationOrder,
+          )
+        : stations.filter(
+            (station) => station.category === loadingStation.category,
+          );
+      const currentIndex = navigationStations.findIndex(
         (station) => station.id === loadingStation.id,
       );
       let nextStation: Station | undefined;
 
       if (currentIndex >= 0) {
-        for (let offset = 1; offset < categoryStations.length; offset += 1) {
+        for (let offset = 1; offset < navigationStations.length; offset += 1) {
           const candidate =
-            categoryStations[
-              (currentIndex + offset) % categoryStations.length
+            navigationStations[
+              (currentIndex + offset) % navigationStations.length
             ];
           if (!autoSkip.attemptedStationIds.has(candidate.id)) {
             nextStation = candidate;
@@ -688,7 +695,14 @@ function Radio({ stations }: { stations: Station[] }) {
     }, loadingTimeoutMs);
 
     return () => window.clearTimeout(timeout);
-  }, [state.audioLoading, state.selectedStation, stations]);
+  }, [
+    favoriteStationIds,
+    favoriteStationOrder,
+    showFavoritesOnly,
+    state.audioLoading,
+    state.selectedStation,
+    stations,
+  ]);
 
   const doPlayRef = useRef(doPlay);
 
