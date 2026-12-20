@@ -286,8 +286,12 @@ export default function WatchRadio({
                   onPointerCancel={cancelLongPress}
                   onPointerLeave={cancelLongPress}
                 >
-                  <span>{station.medianame}</span>
-                  <small>{station.location || station.category}</small>
+                  <strong className={styles.playerChannelName}>
+                    {station.medianame}
+                  </strong>
+                  <span className={styles.playerChannelLocation}>
+                    {station.location || station.category}
+                  </span>
                   {favorites.has(station.id) && (
                     <b className={styles.favoriteMark} aria-hidden="true">❤️</b>
                   )}
