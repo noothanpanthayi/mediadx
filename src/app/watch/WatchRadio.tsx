@@ -27,10 +27,16 @@ export default function WatchRadio({
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [showStations, setShowStations] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [volume, setVolume] = useState(70);
   const audioRef = useRef<HTMLAudioElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressTriggeredRef = useRef(false);
+  const volumeGestureRef = useRef({
+    pointerId: -1,
+    startAngle: 0,
+  });
 
   useEffect(() => {
     try {
@@ -53,6 +59,10 @@ export default function WatchRadio({
   }, [favorites]);
 
   useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume / 100;
+  }, [volume]);
+
+  useEffect(() => {
     return () => hlsRef.current?.destroy();
   }, []);
 
@@ -70,6 +80,7 @@ export default function WatchRadio({
     if (!audio) return;
 
     setSelectedStation(station);
+    setLoading(true);
     stopHls();
     audio.pause();
 
@@ -85,6 +96,7 @@ export default function WatchRadio({
     try {
       await audio.play();
     } catch {
+      setLoading(false);
       setPlaying(false);
     }
   }
@@ -132,6 +144,47 @@ export default function WatchRadio({
     }
   }
 
+  function getPointerAngle(event: React.PointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return (
+      (Math.atan2(
+        event.clientY - (rect.top + rect.height / 2),
+        event.clientX - (rect.left + rect.width / 2),
+      ) *
+        180) /
+      Math.PI
+    );
+  }
+
+  function handleVolumePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    volumeGestureRef.current = {
+      pointerId: event.pointerId,
+      startAngle: getPointerAngle(event),
+    };
+  }
+
+  function handleVolumePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    const gesture = volumeGestureRef.current;
+    if (gesture.pointerId !== event.pointerId) return;
+
+    const angle = getPointerAngle(event);
+    let difference = angle - gesture.startAngle;
+    if (difference > 180) difference -= 360;
+    if (difference < -180) difference += 360;
+    if (Math.abs(difference) < 0.5) return;
+
+    gesture.startAngle = angle;
+    setVolume((current) =>
+      Math.max(0, Math.min(100, Math.round(current + difference / 3.6))),
+    );
+  }
+
+  function handleVolumePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    if (volumeGestureRef.current.pointerId !== event.pointerId) return;
+    volumeGestureRef.current.pointerId = -1;
+  }
+
   function toggleFavorite(stationId: number) {
     setFavorites((current) => {
       const next = new Set(current);
@@ -149,6 +202,7 @@ export default function WatchRadio({
         <audio
           ref={audioRef}
           onPlaying={() => {
+            setLoading(false);
             setPlaying(true);
           }}
           onPause={() => setPlaying(false)}
@@ -156,7 +210,20 @@ export default function WatchRadio({
 
         <div className={styles.watchHeader}>
           <span>{showStations ? "Stations" : "MediaDX"}</span>
+          {loading && <span className={styles.loadingSpinner} aria-label="Loading" />}
         </div>
+
+        {!showStations && (
+          <div
+            className={styles.volumeRing}
+            style={{ "--volume-angle": `${volume * 3.6}deg` } as React.CSSProperties}
+            onPointerDown={handleVolumePointerDown}
+            onPointerMove={handleVolumePointerMove}
+            onPointerUp={handleVolumePointerUp}
+            onPointerCancel={handleVolumePointerUp}
+            aria-label={`Volume ${volume}%`}
+          />
+        )}
 
         {showStations ? (
           <div className={styles.stationList}>
