@@ -271,18 +271,6 @@ export default function WatchRadio({
           </div>
         )}
 
-        {!showStations && (
-          <div
-            className={styles.volumeRing}
-            style={{ "--volume-angle": `${volume * 3.6}deg` } as React.CSSProperties}
-            onPointerDown={handleVolumePointerDown}
-            onPointerMove={handleVolumePointerMove}
-            onPointerUp={handleVolumePointerUp}
-            onPointerCancel={handleVolumePointerUp}
-            aria-label={`Volume ${volume}%`}
-          />
-        )}
-
         {showStations ? (
           <div className={styles.stationList}>
             {visibleStations.length === 0 ? (

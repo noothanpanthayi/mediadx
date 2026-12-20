@@ -157,30 +157,6 @@
   justify-items: center;
 }
 
-.volumeRing {
-  position: absolute;
-  inset: -8px;
-  z-index: 5;
-  border-radius: 50%;
-  touch-action: none;
-  background: conic-gradient(
-    #67d7ff 0 var(--volume-angle),
-    #2f3a49 var(--volume-angle) 360deg
-  );
-  -webkit-mask:
-    radial-gradient(
-      farthest-side,
-      transparent calc(100% - 19px),
-      #000 calc(100% - 18px)
-    );
-  mask:
-    radial-gradient(
-      farthest-side,
-      transparent calc(100% - 19px),
-      #000 calc(100% - 18px)
-    );
-}
-
 .stationText strong {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -191,7 +167,7 @@
   position: relative;
   z-index: 10;
   width: 82%;
-  max-height: 54vmin;
+  max-height: 50vmin;
   margin-top: 12px;
   overflow-y: auto;
   display: grid;
@@ -265,7 +241,7 @@
   position: relative;
   z-index: 10;
   display: grid;
-  grid-template-columns: 34px 34px 34px;
+  grid-template-columns: 42px 42px 42px;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -274,19 +250,19 @@
 }
 
 .volumeButton {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   border: 0;
   border-radius: 50%;
   background: #263449;
   color: #fff;
-  font-size: 24px;
+  font-size: 30px;
   line-height: 1;
 }
 
 .favoriteFilterButton {
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   border: 0;
   border-radius: 50%;
   background: #263449;
@@ -358,7 +334,7 @@
   border-radius: 50%;
   background: transparent;
   color: #b8c2d1;
-  font-size: 24px;
+  font-size: 28px;
 }
 
 .tileFavorited {
