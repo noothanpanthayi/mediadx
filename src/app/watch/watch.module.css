@@ -235,8 +235,9 @@
   scroll-snap-align: center;
   min-height: 9vmin;
   border: 0;
-  border-radius: 4.5vmin;
-  background: #263449;
+  border: 2px solid #b5a264;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #0078d4, #005fa3);
   color: #fff;
   display: grid;
   place-items: center;
@@ -295,7 +296,7 @@
 .volumeButton {
   width: 56px;
   height: 56px;
-  border: 0;
+  border: 2px solid #b5a264;
   border-radius: 50%;
   background: #263449;
   color: #fff;
@@ -306,7 +307,7 @@
 .favoriteFilterButton {
   width: 56px;
   height: 56px;
-  border: 0;
+  border: 2px solid #b5a264;
   border-radius: 50%;
   background: #263449;
   font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
@@ -319,12 +320,12 @@
 }
 
 .playerChannelTile.active {
-  background: #215f93;
-  box-shadow: inset 0 0 0 2px #67d7ff;
+  background: linear-gradient(to bottom, green, #56b000);
+  box-shadow: none;
 }
 
 .playerChannelTile.playing {
-  background: #1677ff;
+  background: linear-gradient(to bottom, green, #56b000);
 }
 
 .stationList {

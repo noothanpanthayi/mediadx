@@ -163,6 +163,7 @@ export default function WatchRadio({
     setVolume((currentVolume) => {
       const nextVolume = Math.max(0, Math.min(100, currentVolume + amount));
       if (audioRef.current) audioRef.current.volume = nextVolume / 100;
+      if ("vibrate" in navigator) navigator.vibrate(30);
       return nextVolume;
     });
   }
