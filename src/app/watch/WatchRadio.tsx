@@ -40,7 +40,6 @@ export default function WatchRadio({
   const hlsRef = useRef<Hls | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressTriggeredRef = useRef(false);
-  const volumePopoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     try {
@@ -68,14 +67,6 @@ export default function WatchRadio({
 
   useEffect(() => {
     return () => hlsRef.current?.destroy();
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (volumePopoverTimerRef.current) {
-        clearTimeout(volumePopoverTimerRef.current);
-      }
-    };
   }, []);
 
   const visibleStations = favoritesOnly
@@ -370,12 +361,17 @@ export default function WatchRadio({
                     const nextVolume = Number(event.target.value);
                     setVolume(nextVolume);
                     if (audioRef.current) audioRef.current.volume = nextVolume / 100;
-                    if (volumePopoverTimerRef.current) {
-                      clearTimeout(volumePopoverTimerRef.current);
-                    }
-                    volumePopoverTimerRef.current = setTimeout(() => {
+                  }}
+                  onPointerUp={() => setShowVolume(false)}
+                  onKeyUp={(event) => {
+                    if (
+                      event.key === "ArrowLeft" ||
+                      event.key === "ArrowRight" ||
+                      event.key === "Home" ||
+                      event.key === "End"
+                    ) {
                       setShowVolume(false);
-                    }, 2000);
+                    }
                   }}
                 />
                 <strong>{volume}%</strong>
