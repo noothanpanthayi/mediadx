@@ -161,8 +161,7 @@ export default function WatchRadio({
 
   function changeVolume(amount: number) {
     setVolume((currentVolume) => {
-      const steppedVolume = Math.round(currentVolume / 5) * 5;
-      const nextVolume = Math.max(0, Math.min(100, steppedVolume + amount));
+      const nextVolume = Math.max(0, Math.min(100, currentVolume + amount));
       if (audioRef.current) audioRef.current.volume = nextVolume / 100;
       return nextVolume;
     });
@@ -193,7 +192,6 @@ export default function WatchRadio({
 
         <div className={styles.watchHeader}>
           <span>{showStations ? "Stations" : "MediaDX"}</span>
-          {loading && <span className={styles.loadingSpinner} aria-label="Loading" />}
         </div>
 
         {!showStations && (
@@ -204,6 +202,16 @@ export default function WatchRadio({
               onClick={() => setShowCategories((shown) => !shown)}
               aria-expanded={showCategories}
             >
+              {loading ? (
+                <span className={styles.loadingSpinner} aria-label="Loading" />
+              ) : playing ? (
+                <span className={styles.musicIndicator} aria-label="Playing">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              ) : null}
               <span>{selectedCategory}</span>
               <span aria-hidden="true">{showCategories ? "▲" : "▼"}</span>
             </button>
@@ -306,7 +314,7 @@ export default function WatchRadio({
               <button
                 type="button"
                 className={styles.volumeButton}
-                onClick={() => changeVolume(-5)}
+                onClick={() => changeVolume(-6)}
                 aria-label="Decrease volume"
               >
                 −
@@ -327,7 +335,7 @@ export default function WatchRadio({
               <button
                 type="button"
                 className={styles.volumeButton}
-                onClick={() => changeVolume(5)}
+                onClick={() => changeVolume(6)}
                 aria-label="Increase volume"
               >
                 +

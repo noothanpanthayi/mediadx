@@ -41,35 +41,78 @@
 
 @keyframes watchHourglass {
   0% {
-    transform: rotate(0);
+    transform: translateY(-50%) scale(1.35) rotate(0);
   }
   50% {
-    transform: rotate(900deg);
+    transform: translateY(-50%) scale(1.35) rotate(900deg);
   }
   100% {
-    transform: rotate(1800deg);
+    transform: translateY(-50%) scale(1.35) rotate(1800deg);
   }
 }
 
 .loadingSpinner {
   position: absolute;
-  left: 50%;
-  top: 25px;
-  margin-left: -8px;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%) scale(1.35);
   width: 0;
   height: 0;
   box-sizing: border-box;
-  border: 8px solid #fff;
+  border: 10px solid #fff;
   border-color: #fff transparent #fff transparent;
   border-radius: 50%;
   animation: watchHourglass 1.2s infinite;
+}
+
+.categoryButton {
+  position: relative;
+}
+
+.musicIndicator {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  height: 22px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  transform: translateY(-50%);
+}
+
+.musicIndicator i {
+  width: 3px;
+  height: 100%;
+  background: #67d7ff;
+  animation: musicBars 0.8s ease-in-out infinite alternate;
+}
+
+.musicIndicator i:nth-child(2) {
+  animation-delay: -0.2s;
+}
+
+.musicIndicator i:nth-child(3) {
+  animation-delay: -0.4s;
+}
+
+.musicIndicator i:nth-child(4) {
+  animation-delay: -0.6s;
+}
+
+@keyframes musicBars {
+  from {
+    height: 25%;
+  }
+  to {
+    height: 100%;
+  }
 }
 
 .categoryArea {
   position: relative;
   z-index: 30;
   width: 60%;
-  margin: -12px auto 0;
+  margin: -20px auto 0;
 }
 
 .categoryButton {
@@ -241,28 +284,29 @@
   position: relative;
   z-index: 10;
   display: grid;
-  grid-template-columns: 42px 42px 42px;
+  grid-template-columns: 56px 56px 56px;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 34px;
-  flex: 0 0 34px;
+  height: 56px;
+  flex: 0 0 56px;
+  margin-top: -26px;
 }
 
 .volumeButton {
-  width: 42px;
-  height: 42px;
+  width: 56px;
+  height: 56px;
   border: 0;
   border-radius: 50%;
   background: #263449;
   color: #fff;
-  font-size: 30px;
+  font-size: 40px;
   line-height: 1;
 }
 
 .favoriteFilterButton {
-  width: 42px;
-  height: 42px;
+  width: 56px;
+  height: 56px;
   border: 0;
   border-radius: 50%;
   background: #263449;
@@ -334,7 +378,7 @@
   border-radius: 50%;
   background: transparent;
   color: #b8c2d1;
-  font-size: 28px;
+  font-size: 38px;
 }
 
 .tileFavorited {
