@@ -55,7 +55,6 @@
   position: absolute;
   left: 12px;
   top: 50%;
-  transform: translateY(-50%) scale(1.35);
   width: 0;
   height: 0;
   box-sizing: border-box;
@@ -147,16 +146,16 @@
   transform: translateX(-50%);
   display: grid;
   gap: 3px;
-  max-height: 72vmin;
+  max-height: 50vmin;
   overflow-y: auto;
   scrollbar-width: none;
   padding: 3px;
 }
 
 .categoryOption {
-  min-height: 8vmin;
+  min-height: 68px;
   border: 0;
-  border-radius: 4.5vmin;
+  border-radius: 34px;
   color: #fff;
   font-size: clamp(18px, 6vmin, 24px);
   font-weight: 700;

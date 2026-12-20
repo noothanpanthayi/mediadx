@@ -310,6 +310,7 @@ export default function WatchRadio({
               ))}
             </div>
             )}
+            {!showCategories && (
             <footer className={styles.watchFooter}>
               <button
                 type="button"
@@ -341,6 +342,7 @@ export default function WatchRadio({
                 +
               </button>
             </footer>
+            )}
           </div>
         )}
       </section>
