@@ -32,6 +32,7 @@ export default function WatchRadio({
   const [showStations, setShowStations] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("Hindi");
   const [showCategories, setShowCategories] = useState(false);
+  const [showVolume, setShowVolume] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [volume, setVolume] = useState(70);
@@ -39,6 +40,7 @@ export default function WatchRadio({
   const hlsRef = useRef<Hls | null>(null);
   const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressTriggeredRef = useRef(false);
+  const volumePopoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     try {
@@ -66,6 +68,14 @@ export default function WatchRadio({
 
   useEffect(() => {
     return () => hlsRef.current?.destroy();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (volumePopoverTimerRef.current) {
+        clearTimeout(volumePopoverTimerRef.current);
+      }
+    };
   }, []);
 
   const visibleStations = favoritesOnly
@@ -157,15 +167,6 @@ export default function WatchRadio({
       clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
-  }
-
-  function changeVolume(amount: number) {
-    setVolume((currentVolume) => {
-      const nextVolume = Math.max(0, Math.min(100, currentVolume + amount));
-      if (audioRef.current) audioRef.current.volume = nextVolume / 100;
-      if ("vibrate" in navigator) navigator.vibrate(30);
-      return nextVolume;
-    });
   }
 
   function toggleFavorite(stationId: number) {
@@ -283,6 +284,51 @@ export default function WatchRadio({
           </div>
         ) : (
           <div className={styles.player}>
+            <button
+              type="button"
+              className={styles.watchPlayButton}
+              onClick={() => togglePlayback()}
+              aria-label={playing ? "Pause" : "Play"}
+            >
+              {playing ? "Ⅱ" : "▶"}
+            </button>
+            <button
+              type="button"
+              className={styles.watchVolumeButton}
+              onClick={() => setShowVolume((shown) => !shown)}
+              aria-label="Show volume control"
+              aria-expanded={showVolume}
+            >
+              <span aria-hidden="true" className={styles.volumeSpeakerIcon}>
+                <span className={styles.speakerCone} />
+                <span className={styles.speakerWaveOne} />
+                <span className={styles.speakerWaveTwo} />
+              </span>
+            </button>
+            {showVolume && (
+              <div className={styles.watchVolumePopover}>
+                <span>Volume</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="6"
+                  value={volume}
+                  onChange={(event) => {
+                    const nextVolume = Number(event.target.value);
+                    setVolume(nextVolume);
+                    if (audioRef.current) audioRef.current.volume = nextVolume / 100;
+                    if (volumePopoverTimerRef.current) {
+                      clearTimeout(volumePopoverTimerRef.current);
+                    }
+                    volumePopoverTimerRef.current = setTimeout(() => {
+                      setShowVolume(false);
+                    }, 2000);
+                  }}
+                />
+                <strong>{volume}%</strong>
+              </div>
+            )}
             {!showCategories && (
             <div className={styles.playerChannelList}>
               {visibleStations.map((station) => (
@@ -315,14 +361,6 @@ export default function WatchRadio({
             <footer className={styles.watchFooter}>
               <button
                 type="button"
-                className={styles.volumeButton}
-                onClick={() => changeVolume(-6)}
-                aria-label="Decrease volume"
-              >
-                −
-              </button>
-              <button
-                type="button"
                 className={`${styles.favoriteFilterButton} ${
                   favoritesOnly ? styles.favoriteFilterActive : ""
                 }`}
@@ -333,14 +371,6 @@ export default function WatchRadio({
                 }
               >
                 {favoritesOnly ? "❤️" : "🤍"}
-              </button>
-              <button
-                type="button"
-                className={styles.volumeButton}
-                onClick={() => changeVolume(6)}
-                aria-label="Increase volume"
-              >
-                +
               </button>
             </footer>
             )}
