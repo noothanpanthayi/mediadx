@@ -1238,7 +1238,15 @@ function Radio({ stations }: { stations: Station[] }) {
 
           <div onClick={displayMenu} className={selectedMenuItem}>
             <div></div>
-            <div> {showFavoritesOnly ? "❤️ Favorites" : state.selectedMenu}</div>
+            <div>
+              {showFavoritesOnly ? (
+                <>
+                  ❤️{" "}Favorites
+                </>
+              ) : (
+                state.selectedMenu
+              )}
+            </div>
             {state.showMenu ? (
               <div className={arrow}>
                 <svg
@@ -1275,15 +1283,7 @@ function Radio({ stations }: { stations: Station[] }) {
                   onClick={() => updateSelectedMenu("Favorites")}
                   className={`${menuItem} ${favoriteMenuItem}`}
                 >
-                  <span className={favoriteMenuIcon}>❤️</span> Favorites
-                </div>
-              )}
-              {(showFavoritesOnly || state.selectedMenu !== "All Streams") && (
-                <div
-                  onClick={() => updateSelectedMenu("All Streams")}
-                  className={`${menuItem} ${c8}`}
-                >
-                  All Streams
+                  <span className={favoriteMenuIcon}>❤️</span>{" "}Favorites
                 </div>
               )}
               {(showFavoritesOnly || state.selectedMenu !== "Artists") && (
@@ -1340,6 +1340,14 @@ function Radio({ stations }: { stations: Station[] }) {
                   className={`${menuItem} ${c7}`}
                 >
                   Devotional
+                </div>
+              )}
+              {(showFavoritesOnly || state.selectedMenu !== "All Streams") && (
+                <div
+                  onClick={() => updateSelectedMenu("All Streams")}
+                  className={`${menuItem} ${c8}`}
+                >
+                  All Streams
                 </div>
               )}
               {/* <div
