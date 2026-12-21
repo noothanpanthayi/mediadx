@@ -88,6 +88,30 @@ function getOrderedFavoriteStations(
   ];
 }
 
+function getAlphabeticalStations(stations: Station[]): Station[] {
+  const collator = new Intl.Collator(undefined, {
+    sensitivity: "base",
+    numeric: true,
+  });
+  const getSortName = (station: Station) => {
+    const withoutFrequency = station.medianame
+      .replace(/^\s*\d+(?:\.\d+)?\s+/i, "")
+      .trim();
+
+    return withoutFrequency
+      .replace(/^(?:air|radio)\s+/i, "")
+      .trim();
+  };
+
+  return [...stations].sort((a, b) => {
+    const nameComparison = collator.compare(
+      getSortName(a),
+      getSortName(b),
+    );
+    return nameComparison || collator.compare(a.medianame, b.medianame);
+  });
+}
+
 function isSavedRadioView(value: unknown): value is SavedRadioView {
   return (
     typeof value === "object" &&
@@ -642,7 +666,11 @@ function Radio({ stations }: { stations: Station[] }) {
       }
 
       const autoSkip = autoSkipRef.current;
-      const navigationKey = showFavoritesOnly ? "favorites" : loadingStation.category;
+      const navigationKey = showFavoritesOnly
+        ? "favorites"
+        : state.selectedMenu.toLowerCase() === "all streams"
+          ? "all streams"
+          : loadingStation.category;
       if (autoSkip.category !== navigationKey) {
         autoSkip.category = navigationKey;
         autoSkip.attemptedStationIds.clear();
@@ -655,9 +683,11 @@ function Radio({ stations }: { stations: Station[] }) {
             favoriteStationIds,
             favoriteStationOrder,
           )
-        : stations.filter(
-            (station) => station.category === loadingStation.category,
-          );
+        : state.selectedMenu.toLowerCase() === "all streams"
+          ? getAlphabeticalStations(stations)
+          : stations.filter(
+              (station) => station.category === loadingStation.category,
+            );
       const currentIndex = navigationStations.findIndex(
         (station) => station.id === loadingStation.id,
       );
@@ -700,6 +730,7 @@ function Radio({ stations }: { stations: Station[] }) {
     favoriteStationOrder,
     showFavoritesOnly,
     state.audioLoading,
+    state.selectedMenu,
     state.selectedStation,
     stations,
   ]);
@@ -720,9 +751,11 @@ function Radio({ stations }: { stations: Station[] }) {
           favoriteStationIds,
           favoriteStationOrder,
         )
-      : stations.filter(
-          (station) => station.category === state.selectedMenu.toLowerCase(),
-        );
+      : state.selectedMenu.toLowerCase() === "all streams"
+        ? getAlphabeticalStations(stations)
+        : stations.filter(
+            (station) => station.category === state.selectedMenu.toLowerCase(),
+          );
     const currentIndex = navigationStations.findIndex(
       (station) => station.id === state.selectedStation.id,
     );
@@ -914,9 +947,11 @@ function Radio({ stations }: { stations: Station[] }) {
         favoriteStationIds,
         favoriteStationOrder,
       )
-    : stations.filter(
-        (station) => station.category === state.selectedMenu.toLowerCase(),
-      );
+    : state.selectedMenu.toLowerCase() === "all streams"
+      ? getAlphabeticalStations(stations)
+      : stations.filter(
+          (station) => station.category === state.selectedMenu.toLowerCase(),
+        );
 
   return (
     <>
@@ -1243,6 +1278,14 @@ function Radio({ stations }: { stations: Station[] }) {
                   <span className={favoriteMenuIcon}>❤️</span> Favorites
                 </div>
               )}
+              {(showFavoritesOnly || state.selectedMenu !== "All Streams") && (
+                <div
+                  onClick={() => updateSelectedMenu("All Streams")}
+                  className={`${menuItem} ${c8}`}
+                >
+                  All Streams
+                </div>
+              )}
               {(showFavoritesOnly || state.selectedMenu !== "Artists") && (
                 <div
                   onClick={() => updateSelectedMenu("Artists")}
@@ -1469,6 +1512,7 @@ const {
   c5,
   c6,
   c7,
+  c8,
   radioconsole,
   mediaSwitch,
   favoriteNavButton,

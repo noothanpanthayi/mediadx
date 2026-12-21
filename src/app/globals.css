@@ -40,6 +40,15 @@ body {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+*::before,
+*::after {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 p {

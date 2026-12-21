@@ -968,6 +968,10 @@
   background: linear-gradient(darkred, maroon);
 }
 
+.c8 {
+  background: linear-gradient(#263238, #607d8b);
+}
+
 .closeMenu1 {
   /* background: linear-gradient(black, black); */
   background: transparent;
