@@ -941,6 +941,10 @@ function Radio({ stations }: { stations: Station[] }) {
   const currentStationIsFavorite = favoriteStationIds.has(
     state.selectedStation.id,
   );
+  const courtesyLink =
+    typeof state.selectedStation?.courtesylink === "string"
+      ? state.selectedStation.courtesylink.trim()
+      : "";
   const visibleStations = showFavoritesOnly
     ? getOrderedFavoriteStations(
         stations,
@@ -1112,17 +1116,20 @@ function Radio({ stations }: { stations: Station[] }) {
             </li>
             <li>
               <div className={courtesy}>
-                {/* <div></div> */}
-                <div>
-                Courtesy&nbsp;
-                <a
-                  onClick={(e) => e?.stopPropagation()}
-                  target="_blank"
-                  href={state.selectedStation?.courtesylink}
-                >
-                  {state.selectedStation?.courtesy}
-                </a>
-              </div>
+                {courtesyLink ? (
+                  <div>
+                    Courtesy&nbsp;
+                    <a
+                      onClick={(e) => e?.stopPropagation()}
+                      target="_blank"
+                      href={courtesyLink}
+                    >
+                      {state.selectedStation?.courtesy}
+                    </a>
+                  </div>
+                ) : (
+                  <div aria-hidden="true" />
+                )}
                 <div className={dateTime}>
                   {showDateTime()}
                   <button
